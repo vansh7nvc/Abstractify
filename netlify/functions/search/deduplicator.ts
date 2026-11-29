@@ -51,11 +51,7 @@ export function boundedLevenshtein(a: string, b: string, maxDist: number): numbe
 
         for (let j = 1; j <= lenB; j++) {
             const cost = charA === b.charCodeAt(j - 1) ? 0 : 1;
-            const val = Math.min(
-                prev[j] + 1,
-                curr[j - 1] + 1,
-                prev[j - 1] + cost,
-            );
+            const val = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
             curr[j] = val;
             if (val < rowMin) rowMin = val;
         }
@@ -75,11 +71,7 @@ export function boundedLevenshtein(a: string, b: string, maxDist: number): numbe
 /**
  * Computes normalized title similarity in [0, 1] with length-ratio and bounded DP early exits.
  */
-export function titleSimilarity(
-    normA: string,
-    normB: string,
-    threshold = 0.92,
-): number {
+export function titleSimilarity(normA: string, normB: string, threshold = 0.92): number {
     if (!normA || !normB) return 0;
     if (normA === normB) return 1;
 
@@ -204,7 +196,11 @@ export function deduplicatePapers(papers: Paper[], similarityThreshold = 0.92): 
         // 2. Fast exact normalized title match
         if (normTitle && exactTitleMap.has(normTitle)) {
             const matched = exactTitleMap.get(normTitle)!;
-            if (year === 0 || matched.paper.year === 0 || Math.abs(year - matched.paper.year) <= 1) {
+            if (
+                year === 0 ||
+                matched.paper.year === 0 ||
+                Math.abs(year - matched.paper.year) <= 1
+            ) {
                 mergePaperMetadata(matched.paper, rawPaper);
                 if (cleanDoi && !doiMap.has(cleanDoi)) {
                     doiMap.set(cleanDoi, matched);
@@ -221,7 +217,10 @@ export function deduplicatePapers(papers: Paper[], similarityThreshold = 0.92): 
                 const bucket = yearBuckets.get(bucketYear);
                 if (!bucket) continue;
                 for (const candidate of bucket) {
-                    if (titleSimilarity(normTitle, candidate.normTitle, similarityThreshold) >= similarityThreshold) {
+                    if (
+                        titleSimilarity(normTitle, candidate.normTitle, similarityThreshold) >=
+                        similarityThreshold
+                    ) {
                         fuzzyMatch = candidate;
                         break outer;
                     }

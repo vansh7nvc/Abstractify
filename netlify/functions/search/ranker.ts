@@ -18,9 +18,38 @@ export interface HybridRankOptions {
 }
 
 const STOPWORDS = new Set([
-    'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'for', 'from', 'has', 'he',
-    'in', 'is', 'it', 'its', 'of', 'on', 'or', 'that', 'the', 'to', 'was', 'were',
-    'will', 'with', 'we', 'our', 'this', 'these', 'using', 'based',
+    'a',
+    'an',
+    'and',
+    'are',
+    'as',
+    'at',
+    'be',
+    'by',
+    'for',
+    'from',
+    'has',
+    'he',
+    'in',
+    'is',
+    'it',
+    'its',
+    'of',
+    'on',
+    'or',
+    'that',
+    'the',
+    'to',
+    'was',
+    'were',
+    'will',
+    'with',
+    'we',
+    'our',
+    'this',
+    'these',
+    'using',
+    'based',
 ]);
 
 /**
@@ -154,9 +183,7 @@ export function rankPapersHybrid(
     }
 
     const scored = papers.map((paper, idx) => {
-        let rrf =
-            wBm25 / (k + bm25Ranks[idx]) +
-            wCitation / (k + citationRanks[idx]);
+        let rrf = wBm25 / (k + bm25Ranks[idx]) + wCitation / (k + citationRanks[idx]);
 
         if (vectorRanks) {
             rrf += wVector / (k + vectorRanks[idx]);

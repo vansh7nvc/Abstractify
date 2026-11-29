@@ -1,15 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Paper } from '../_utils.js';
-import {
-    deduplicatePapers,
-    normalizeTitle,
-    titleSimilarity,
-} from '../search/deduplicator.js';
-import {
-    computeBm25Scores,
-    computeCitationVelocity,
-    rankPapersHybrid,
-} from '../search/ranker.js';
+import { deduplicatePapers, normalizeTitle, titleSimilarity } from '../search/deduplicator.js';
+import { computeBm25Scores, computeCitationVelocity, rankPapersHybrid } from '../search/ranker.js';
 
 describe('Multi-Source Paper Deduplicator & Hybrid Cross-Ranker (Issue #35)', () => {
     describe('Deduplicator', () => {
@@ -63,7 +55,8 @@ describe('Multi-Source Paper Deduplicator & Hybrid Cross-Ranker (Issue #35)', ()
                     title: 'CRISPR-Cas9 Genome Engineering in Human Cell',
                     authors: ['Doudna J', 'Charpentier E'],
                     year: 2024,
-                    abstract: 'Genome engineering study in human cell lines with extended analysis.',
+                    abstract:
+                        'Genome engineering study in human cell lines with extended analysis.',
                     citations: 40,
                     downloadUrl: 'https://europepmc.org/articles/PMC123?pdf=render',
                     sources: ['Europe PMC'],
