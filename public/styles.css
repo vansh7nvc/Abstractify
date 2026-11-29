@@ -1305,8 +1305,8 @@ a:focus-visible,
     color: #fbbf24;
 }
 
-/* Issue #07: Altmetric Attention Badge */
-.altmetric-badge {
+/* Issue #01: Open Access Finder Badge */
+.oa-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -1315,16 +1315,15 @@ a:focus-visible,
     font-size: 10px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-weight: 600;
-    color: #0369a1;
-    background: rgba(14, 165, 233, 0.1);
-    border: 1px solid rgba(14, 165, 233, 0.3);
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.12);
+    backdrop-filter: blur(6px);
 }
 
-.altmetric-donut {
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    border: 2px solid #0284c7;
-    border-top-color: #f59e0b;
-    border-right-color: #10b981;
+.dark .oa-badge {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.35);
 }
