@@ -55,7 +55,9 @@ export function parseDblpAuthors(info: DblpHitInfo): string[] {
 /**
  * Classifies DBLP publication type into normalized category label.
  */
-export function classifyDblpPublicationType(rawType?: string): 'Conference' | 'Journal' | 'Preprint' | 'Other' {
+export function classifyDblpPublicationType(
+    rawType?: string,
+): 'Conference' | 'Journal' | 'Preprint' | 'Other' {
     const t = (rawType || '').toLowerCase();
     if (t.includes('conference') || t.includes('workshop') || t.includes('proceedings')) {
         return 'Conference';

@@ -43,9 +43,7 @@ export function extractDoajDoi(bibjson?: DoajBibjson): string | undefined {
     const ids = bibjson?.identifier;
     if (!Array.isArray(ids)) return undefined;
     const doiEntry = ids.find((i) => i.type?.toLowerCase() === 'doi' && i.id);
-    return doiEntry?.id
-        ?.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
-        .trim();
+    return doiEntry?.id?.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').trim();
 }
 
 /**
@@ -58,8 +56,7 @@ export function extractDoajFullTextUrl(bibjson?: DoajBibjson): string | undefine
     const pdfLink = links.find(
         (l) =>
             l.url &&
-            (l.content_type?.toLowerCase().includes('pdf') ||
-                l.url.toLowerCase().endsWith('.pdf')),
+            (l.content_type?.toLowerCase().includes('pdf') || l.url.toLowerCase().endsWith('.pdf')),
     );
     if (pdfLink?.url) return pdfLink.url;
 

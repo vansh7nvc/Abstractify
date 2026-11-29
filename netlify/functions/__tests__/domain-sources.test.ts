@@ -76,15 +76,15 @@ describe('Specialized Domain Search Integrations: NASA ADS, DBLP, DOAJ (Issue #3
         });
 
         it('parseNasaAdsDocs skips docs without sufficient abstract', () => {
-            expect(
-                parseNasaAdsDocs([{ title: ['No Abstract'], abstract: 'short' }]),
-            ).toEqual([]);
+            expect(parseNasaAdsDocs([{ title: ['No Abstract'], abstract: 'short' }])).toEqual([]);
         });
     });
 
     describe('DBLP Adapter', () => {
         it('classifyDblpPublicationType distinguishes Conferences, Journals, and Preprints', () => {
-            expect(classifyDblpPublicationType('Conference and Workshop Papers')).toBe('Conference');
+            expect(classifyDblpPublicationType('Conference and Workshop Papers')).toBe(
+                'Conference',
+            );
             expect(classifyDblpPublicationType('Journal Articles')).toBe('Journal');
             expect(classifyDblpPublicationType('Informal and Other Publications')).toBe('Preprint');
             expect(classifyDblpPublicationType('Books and Theses')).toBe('Other');
@@ -149,10 +149,21 @@ describe('Specialized Domain Search Integrations: NASA ADS, DBLP, DOAJ (Issue #3
     describe('DOAJ Adapter', () => {
         it('extractDoajDoi and extractDoajFullTextUrl parse bibjson fields', () => {
             const bib = {
-                identifier: [{ type: 'issn', id: '1234-5678' }, { type: 'doi', id: 'https://doi.org/10.3390/data1' }],
+                identifier: [
+                    { type: 'issn', id: '1234-5678' },
+                    { type: 'doi', id: 'https://doi.org/10.3390/data1' },
+                ],
                 link: [
-                    { type: 'fulltext', url: 'https://mdpi.com/article.html', content_type: 'text/html' },
-                    { type: 'fulltext', url: 'https://mdpi.com/article.pdf', content_type: 'application/pdf' },
+                    {
+                        type: 'fulltext',
+                        url: 'https://mdpi.com/article.html',
+                        content_type: 'text/html',
+                    },
+                    {
+                        type: 'fulltext',
+                        url: 'https://mdpi.com/article.pdf',
+                        content_type: 'application/pdf',
+                    },
                 ],
             };
             expect(extractDoajDoi(bib)).toBe('10.3390/data1');
@@ -178,7 +189,9 @@ describe('Specialized Domain Search Integrations: NASA ADS, DBLP, DOAJ (Issue #3
                                     publisher: 'Open Press',
                                     license: [{ type: 'CC BY' }],
                                 },
-                                link: [{ type: 'fulltext', url: 'https://openpress.org/paper.pdf' }],
+                                link: [
+                                    { type: 'fulltext', url: 'https://openpress.org/paper.pdf' },
+                                ],
                             },
                         },
                     ],
