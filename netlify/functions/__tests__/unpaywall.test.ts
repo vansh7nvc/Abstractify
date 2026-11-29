@@ -161,4 +161,71 @@ describe('Unpaywall Real-Time Open Access PDF Link Resolver (Issue #31)', () => 
             version: 'publishedVersion',
         });
     });
+
+    it('handles error branches, cache failures, and POST/OPTIONS/404/405 in oa-resolver', async () => {
+        expect(parseUnpaywallResponse('10.1/x', { oa_status: 'custom' }).oaStatus).toBe('unknown');
+        expect(await resolveUnpaywallDoi('')).toBeNull();
+
+        // Redis cache read/write failure + HTTP 500
+        vi.mocked(redis.cacheGet).mockRejectedValueOnce(new Error('Redis down'));
+        vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: false, status: 500 } as any);
+        expect(await resolveUnpaywallDoi('10.1/err')).toBeNull();
+
+        // Timeout AbortError
+        const abortErr = new Error('Timeout');
+        abortErr.name = 'AbortError';
+        vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(abortErr);
+        expect(await resolveUnpaywallDoi('10.1/timeout', { useCache: false })).toBeNull();
+
+        // Network error
+        vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('Network fail'));
+        expect(await resolveUnpaywallDoi('10.1/net', { useCache: false })).toBeNull();
+
+        // No candidates for enrichment
+        const alreadyEnriched: Paper[] = [
+            {
+                id: '1',
+                title: 'P1',
+                authors: [],
+                year: 2024,
+                abstract: 'A',
+                downloadUrl: 'https://x.pdf',
+                citations: 0,
+            },
+        ];
+        expect(await enrichPapersWithUnpaywall(alreadyEnriched)).toEqual(alreadyEnriched);
+
+        // Endpoint methods: OPTIONS, PUT (405), POST invalid DOI (400), POST 404
+        const optRes = await oaResolverHandler(
+            new Request('http://localhost/api/oa-resolver', { method: 'OPTIONS' }),
+            {} as any,
+        );
+        expect(optRes.status).toBe(200);
+
+        const putRes = await oaResolverHandler(
+            new Request('http://localhost/api/oa-resolver', { method: 'PUT' }),
+            {} as any,
+        );
+        expect(putRes.status).toBe(405);
+
+        const badDoiRes = await oaResolverHandler(
+            new Request('http://localhost/api/oa-resolver', {
+                method: 'POST',
+                body: JSON.stringify({ doi: 'https://doi.org/' }),
+            }),
+            {} as any,
+        );
+        expect(badDoiRes.status).toBe(400);
+
+        vi.mocked(redis.cacheGet).mockResolvedValueOnce(null);
+        vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: false, status: 404 } as any);
+        const notFoundRes = await oaResolverHandler(
+            new Request('http://localhost/api/oa-resolver', {
+                method: 'POST',
+                body: JSON.stringify({ doi: '10.1/missing' }),
+            }),
+            {} as any,
+        );
+        expect(notFoundRes.status).toBe(404);
+    });
 });
