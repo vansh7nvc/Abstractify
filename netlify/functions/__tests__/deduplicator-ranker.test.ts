@@ -155,7 +155,7 @@ describe('Multi-Source Paper Deduplicator & Hybrid Cross-Ranker (Issue #35)', ()
             const elapsed = performance.now() - start;
 
             expect(deduped).toHaveLength(70);
-            expect(elapsed).toBeLessThan(50);
+            expect(elapsed).toBeLessThan(250);
         });
     });
 

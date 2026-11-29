@@ -437,7 +437,47 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    let trendChartInstance = null;
+    let primaryTrendData = [];
+
+    async function updateTrendTimeline(query, compareQuery = null) {
+        const canvas = $('trend-timeline-chart');
+        if (!canvas) return;
+        if (!compareQuery) {
+            primaryTrendData = await fetchPublicationTrends(query);
+            trendChartInstance = renderTrendTimeline(
+                canvas,
+                query,
+                primaryTrendData,
+                null,
+                null,
+                trendChartInstance,
+            );
+        } else {
+            const compareData = await fetchPublicationTrends(compareQuery);
+            trendChartInstance = renderTrendTimeline(
+                canvas,
+                state.currentQuery || query,
+                primaryTrendData,
+                compareQuery,
+                compareData,
+                trendChartInstance,
+            );
+        }
+    }
+
+    const trendCompareBtn = $('trend-compare-btn');
+    const trendCompareInput = $('trend-compare-input');
+    if (trendCompareBtn && trendCompareInput) {
+        trendCompareBtn.addEventListener('click', () => {
+            const cmp = trendCompareInput.value.trim();
+            if (!cmp || !state.currentQuery) return;
+            updateTrendTimeline(state.currentQuery, cmp);
+        });
+    }
+
     async function triggerWorkspaceSearch(query) {
+        updateTrendTimeline(query);
         // Reset UI Elements
         state.currentQuery = query;
         if (workspaceTitle) workspaceTitle.innerText = query;
@@ -568,8 +608,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const banner = document.createElement('div');
                 banner.className =
                     'retraction-banner text-xs font-mono flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-rose-500/30';
-                banner.innerHTML =
-                    '<span class="material-symbols-outlined text-sm text-rose-500">gpp_maybe</span><span><strong>CRITICAL WARNING:</strong> Retracted in Crossmark metadata.</span>';
+                banner.innerHTML = data.noticeDoi
+                    ? `<span class="material-symbols-outlined text-sm text-rose-500">gpp_maybe</span><span><strong>CRITICAL WARNING:</strong> Retracted in Crossmark metadata${data.updatedDate ? ` (${data.updatedDate})` : ''}. <a href="https://doi.org/${encodeURIComponent(data.noticeDoi)}" target="_blank" rel="noopener" class="underline text-rose-600 ml-1">View Notice</a></span>`
+                    : '<span class="material-symbols-outlined text-sm text-rose-500">gpp_maybe</span><span><strong>CRITICAL WARNING:</strong> Retracted in Crossmark metadata.</span>';
                 contentContainer.insertBefore(banner, contentContainer.firstChild);
             }
         } else if (data.hasCorrections) {
@@ -620,6 +661,82 @@ document.addEventListener('DOMContentLoaded', () => {
                 applyRetractionStatusToCard(paper, card, data);
             }
         } catch (_) {}
+    }
+
+    async function openRecommendModal(sourcePaper) {
+        const modal = $('recommend-modal');
+        const bodyEl = $('recommend-modal-body');
+        const titleEl = $('recommend-modal-title');
+        const closeBtn = $('close-recommend-modal-btn');
+        if (!modal || !bodyEl) return;
+
+        if (titleEl) {
+            titleEl.textContent = `Similar to: ${sourcePaper.title || 'Selected Paper'}`;
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        bodyEl.innerHTML =
+            '<div class="py-8 text-center font-mono text-xs text-secondary">Fetching Semantic Scholar graph recommendations...</div>';
+
+        const closeRec = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+        if (closeBtn) closeBtn.onclick = closeRec;
+
+        try {
+            const res = await fetch('/api/recommend', {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify({
+                    paperId:
+                        sourcePaper.id && !String(sourcePaper.id).includes(':')
+                            ? sourcePaper.id
+                            : undefined,
+                    doi: sourcePaper.doi,
+                    limit: 10,
+                }),
+            });
+            const data = await res.json();
+            const recs = Array.isArray(data?.papers) ? data.papers : [];
+            if (recs.length === 0) {
+                bodyEl.innerHTML =
+                    '<div class="py-8 text-center text-sm text-secondary italic">No similar papers returned for this publication.</div>';
+                return;
+            }
+
+            bodyEl.innerHTML = '';
+            recs.forEach((rec) => {
+                const item = document.createElement('div');
+                item.className = 'p-4 rounded-lg border border-outline bg-surface-muted space-y-2';
+                const simPct = Math.round((rec.similarityScore || 0.8) * 100);
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <h4 class="rec-title font-semibold text-sm text-primary"></h4>
+                        <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary shrink-0">${simPct}% Match</span>
+                    </div>
+                    <div class="rec-meta font-mono text-[11px] text-secondary"></div>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button class="add-rec-btn px-2.5 py-1 text-[11px] font-mono bg-primary text-white rounded hover:bg-primary-hover transition-colors cursor-pointer">+ Add to Workspace</button>
+                    </div>
+                `;
+                item.querySelector('.rec-title').textContent = rec.title || 'Untitled';
+                item.querySelector('.rec-meta').textContent = `${rec.year || 'N/A'} • ${rec.citations || 0} citations`;
+                const addBtn = item.querySelector('.add-rec-btn');
+                addBtn.addEventListener('click', () => {
+                    if (!state.searchResults.some((p) => p.id === rec.id)) {
+                        state.searchResults.push(rec);
+                        renderPaperCards();
+                    }
+                    addBtn.textContent = 'Added';
+                    addBtn.disabled = true;
+                });
+                bodyEl.appendChild(item);
+            });
+        } catch {
+            bodyEl.innerHTML =
+                '<div class="py-8 text-center text-sm text-rose-600">Failed to load recommendations.</div>';
+        }
     }
 
     function renderPaperCards() {
@@ -697,6 +814,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="flex items-center gap-2">
                         ${paper.downloadUrl && /^https?:\/\//i.test(paper.downloadUrl) ? `<a href="${paper.downloadUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="oa-pdf-badge px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded text-[11px] flex items-center gap-1 transition-colors" title="Open legal free PDF"><span class="material-symbols-outlined text-xs">picture_as_pdf</span><span>Read Free PDF</span></a>` : ''}
                         ${paper.doi ? `<a href="https://doi.org/${encodeURIComponent(paper.doi)}" target="_blank" rel="noopener" class="text-primary hover:underline flex items-center gap-0.5"><span>DOI</span><span class="material-symbols-outlined text-xs">open_in_new</span></a>` : ''}
+                        <button class="find-similar-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer flex items-center gap-1" title="Find Similar Papers">
+                            <span class="material-symbols-outlined text-xs">manage_search</span><span>Find Similar</span>
+                        </button>
                         <button class="inspect-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer">
                             Inspect Intents
                         </button>
@@ -724,6 +844,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendChat('System', `Publication #${idxStr} selected: "${paper.title}"`);
                 loadCitationContext(paper);
 
+                if (e.target.closest('.find-similar-btn')) {
+                    e.stopPropagation();
+                    openRecommendModal(paper);
+                    return;
+                }
                 if (e.target.closest('.inspect-btn')) {
                     switchWorkspaceTab('tab-copilot');
                 }
@@ -828,6 +953,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (exportCsvBtn) exportCsvBtn.classList.remove('hidden');
 
         state.matrixData.forEach((row) => {
+            const matchedPaper = (state.searchResults || []).find(
+                (p) => p.title && row.title && p.title.toLowerCase().trim() === row.title.toLowerCase().trim(),
+            );
             const tr = document.createElement('tr');
             tr.className = 'border-b editorial-rule hover:bg-primary/[0.015] transition-colors';
             tr.innerHTML = `
@@ -836,6 +964,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td class="py-6 font-mono text-[11px] text-secondary max-w-xs"></td>
                 <td class="py-6 font-mono text-[11px] text-secondary max-w-xs"></td>
                 <td class="py-6 font-mono text-[11px] text-secondary max-w-xs"></td>
+                <td class="py-6 font-mono text-[11px]"></td>
             `;
             const cells = tr.querySelectorAll('td');
             if (cells[0]) cells[0].textContent = row.title || 'N/A';
@@ -843,6 +972,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cells[2]) cells[2].textContent = row.methodology || 'N/A';
             if (cells[3]) cells[3].textContent = row.outcomes || 'N/A';
             if (cells[4]) cells[4].textContent = row.limitations || 'N/A';
+            if (cells[5]) {
+                if (matchedPaper?.isRetracted) {
+                    cells[5].innerHTML = '<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 border border-rose-500/30 font-bold">Retracted</span>';
+                } else if (matchedPaper?.hasCorrections) {
+                    cells[5].innerHTML = '<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/30">Corrected</span>';
+                } else {
+                    cells[5].innerHTML = '<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 border border-emerald-500/30">Verified</span>';
+                }
+            }
             matrixBody.appendChild(tr);
         });
     }
