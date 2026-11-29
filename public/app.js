@@ -16,6 +16,7 @@ import {
 import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
+import { verifyPaperAltmetric, sortPapersByCriteria } from './js/altmetric.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -730,6 +731,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             resultsList.appendChild(card);
             verifyPaperRetraction(paper, card);
+            verifyPaperAltmetric(paper, card);
+        });
+    }
+
+    const paperSortSelect = $('paper-sort-select');
+    if (paperSortSelect) {
+        paperSortSelect.addEventListener('change', () => {
+            if (!state.searchResults || state.searchResults.length === 0) return;
+            const sorted = sortPapersByCriteria(state.searchResults, paperSortSelect.value);
+            renderResults(sorted);
         });
     }
 

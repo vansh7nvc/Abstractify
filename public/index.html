@@ -554,6 +554,12 @@
                         <p class="text-xs text-secondary mt-1">Directly explore ingested publications from Semantic Scholar and OpenAlex with citation intent tags.</p>
                     </div>
                     <div class="flex items-center gap-3">
+                        <select id="paper-sort-select" aria-label="Sort papers" class="text-xs font-mono bg-surface border border-outline rounded-lg px-2.5 py-2 text-primary focus:ring-primary/20">
+                            <option value="relevance">Sort: Relevance</option>
+                            <option value="altmetric">Sort by Buzz Score (Altmetric)</option>
+                            <option value="citations">Sort: Citations</option>
+                            <option value="year">Sort: Newest Year</option>
+                        </select>
                         <button id="explorer-export-bib-btn" class="secondary-btn text-xs py-2 px-3.5 flex items-center gap-2" title="Export Bibliography" aria-label="Export Bibliography">
                             <span class="material-symbols-outlined text-base">format_quote</span>
                             <span>Export Bibliography</span>
