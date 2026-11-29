@@ -36,7 +36,10 @@ describe('Europe PMC & bioRxiv Life Sciences Search Integration (Issue #29)', ()
             expect(
                 parseEuropePmcAuthors({
                     authorList: {
-                        author: [{ fullName: 'Jane Doe' }, { firstName: 'John', lastName: 'Smith' }],
+                        author: [
+                            { fullName: 'Jane Doe' },
+                            { firstName: 'John', lastName: 'Smith' },
+                        ],
                     },
                 }),
             ).toEqual(['Jane Doe', 'John Smith']);
@@ -262,7 +265,10 @@ describe('Europe PMC & bioRxiv Life Sciences Search Integration (Issue #29)', ()
                 }),
             } as any);
 
-            const paper = await fetchBiorxivByDoi('https://doi.org/10.1101/2024.05.05.999999', 'medrxiv');
+            const paper = await fetchBiorxivByDoi(
+                'https://doi.org/10.1101/2024.05.05.999999',
+                'medrxiv',
+            );
             expect(paper).not.toBeNull();
             expect(paper?.venue).toBe('medrxiv');
             expect(paper?.downloadUrl).toBe(

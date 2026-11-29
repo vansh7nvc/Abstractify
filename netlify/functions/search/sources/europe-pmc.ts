@@ -113,8 +113,7 @@ export function resolveEuropePmcPdfUrl(
         const pdfEntry = urls.find(
             (u) =>
                 u.url &&
-                (u.documentStyle?.toLowerCase() === 'pdf' ||
-                    u.url.toLowerCase().endsWith('.pdf')),
+                (u.documentStyle?.toLowerCase() === 'pdf' || u.url.toLowerCase().endsWith('.pdf')),
         );
         if (pdfEntry?.url) {
             return pdfEntry.url.replace(/^http:\/\//i, 'https://');
