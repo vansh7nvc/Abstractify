@@ -740,7 +740,8 @@ document.addEventListener('DOMContentLoaded', () => {
         paperSortSelect.addEventListener('change', () => {
             if (!state.searchResults || state.searchResults.length === 0) return;
             const sorted = sortPapersByCriteria(state.searchResults, paperSortSelect.value);
-            renderResults(sorted);
+            state.searchResults = sorted;
+            renderPaperCards();
         });
     }
 
