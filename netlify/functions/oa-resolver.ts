@@ -82,13 +82,10 @@ export default async (req: Request, _context: Context) => {
         );
     } catch (error: any) {
         console.error('[oa-resolver] Error:', error);
-        return new Response(
-            JSON.stringify({ error: error?.message || 'Internal server error' }),
-            {
-                status: 500,
-                headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
-            },
-        );
+        return new Response(JSON.stringify({ error: error?.message || 'Internal server error' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
+        });
     }
 };
 

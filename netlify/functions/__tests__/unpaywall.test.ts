@@ -57,7 +57,11 @@ describe('Unpaywall Real-Time Open Access PDF Link Resolver (Issue #31)', () => 
                 url_for_pdf: null,
             },
             oa_locations: [
-                { url_for_pdf: 'https://arxiv.org/pdf/2301.00001.pdf', license: 'cc-by', version: 'submittedVersion' },
+                {
+                    url_for_pdf: 'https://arxiv.org/pdf/2301.00001.pdf',
+                    license: 'cc-by',
+                    version: 'submittedVersion',
+                },
             ],
         });
 
@@ -142,10 +146,9 @@ describe('Unpaywall Real-Time Open Access PDF Link Resolver (Issue #31)', () => 
             version: 'publishedVersion',
         });
 
-        const okReq = new Request(
-            'http://localhost/api/oa-resolver?doi=10.1038/nature12373',
-            { method: 'GET' },
-        );
+        const okReq = new Request('http://localhost/api/oa-resolver?doi=10.1038/nature12373', {
+            method: 'GET',
+        });
         const okRes = await oaResolverHandler(okReq, {} as any);
         expect(okRes.status).toBe(200);
         const body = await okRes.json();

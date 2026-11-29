@@ -109,11 +109,7 @@ export async function resolveUnpaywallDoi(
         }
     }
 
-    const email = (
-        options.email ||
-        process.env.UNPAYWALL_EMAIL ||
-        'oa@abstractify.app'
-    ).trim();
+    const email = (options.email || process.env.UNPAYWALL_EMAIL || 'oa@abstractify.app').trim();
     const timeoutMs = options.timeoutMs ?? 6000;
     const url = `https://api.unpaywall.org/v2/${encodeURIComponent(cleanDoi)}?email=${encodeURIComponent(email)}`;
 
