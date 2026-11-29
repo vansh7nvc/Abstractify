@@ -104,7 +104,16 @@ export function inferSourceLabel(paper: Paper): string[] {
     if (id.startsWith('ads:')) return ['NASA ADS'];
     if (id.startsWith('dblp:')) return ['DBLP'];
     if (id.startsWith('doaj:')) return ['DOAJ'];
-    if (id.includes('openalex.org')) return ['OpenAlex'];
+    if (id.startsWith('http://') || id.startsWith('https://')) {
+        try {
+            const host = new URL(paper.id).hostname.toLowerCase();
+            if (host === 'openalex.org' || host.endsWith('.openalex.org')) {
+                return ['OpenAlex'];
+            }
+        } catch {
+            // Fall through to default source label
+        }
+    }
     return ['Semantic Scholar'];
 }
 
