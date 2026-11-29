@@ -275,5 +275,27 @@ describe('Europe PMC & bioRxiv Life Sciences Search Integration (Issue #29)', ()
                 'https://www.medrxiv.org/content/10.1101/2024.05.05.999999v3.full.pdf',
             );
         });
+
+        it('handles empty queries, timeouts, and network failures gracefully', async () => {
+            expect(await searchEuropePmc('   ')).toEqual([]);
+            expect(await searchBiorxiv('   ')).toEqual([]);
+            expect(await fetchBiorxivByDoi('')).toBeNull();
+            expect(parseEuropePmcResponse({})).toEqual([]);
+            expect(parseEuropePmcAuthors({})).toEqual([]);
+            expect(parsePmcid(undefined)).toBeUndefined();
+            expect(parseBiorxivYear('')).toBe(new Date().getFullYear());
+            expect(parseBiorxivCollection([])).toEqual([]);
+
+            const abortErr = new Error('Aborted');
+            abortErr.name = 'AbortError';
+            vi.spyOn(globalThis, 'fetch').mockRejectedValue(abortErr);
+            expect(await searchEuropePmc('test')).toEqual([]);
+            expect(await searchBiorxiv('test')).toEqual([]);
+            expect(await fetchBiorxivByDoi('10.1101/123')).toBeNull();
+
+            vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 500 } as any);
+            expect(await searchBiorxiv('test')).toEqual([]);
+            expect(await fetchBiorxivByDoi('10.1101/123')).toBeNull();
+        });
     });
 });
