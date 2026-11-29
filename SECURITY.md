@@ -58,6 +58,11 @@ AbstractiFy enforces security headers via `netlify.toml`:
 - Dependencies are monitored via [Dependabot](.github/dependabot.yml) for automated vulnerability alerts and update PRs.
 - We recommend running `npm audit` periodically to check for known vulnerabilities.
 
+### Privacy-Preserving Analytics
+
+- AbstractiFy uses [Plausible Analytics](https://plausible.io/) (`data-domain="abstractify1.netlify.app"`), a cookieless, GDPR/CCPA-compliant telemetry script that does not store personal data, IP addresses, or cross-site identifiers.
+- Only aggregate feature usage events (`SearchPerformed`, `ConsensusGenerated`, `ComparisonGenerated`, `PdfUploaded`, `ExportTriggered`) are dispatched, and all tracking calls fail gracefully if blocked by ad-blockers.
+
 ## Acknowledgements
 
 We appreciate security researchers and community members who help keep AbstractiFy safe. Responsible disclosures will be credited in our release notes (with your permission).
