@@ -16,6 +16,7 @@ import {
 import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
+import { fetchPublicationTrends, renderTrendTimeline } from './js/trend-timeline.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -436,7 +437,47 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    let trendChartInstance = null;
+    let primaryTrendData = [];
+
+    async function updateTrendTimeline(query, compareQuery = null) {
+        const canvas = $('trend-timeline-chart');
+        if (!canvas) return;
+        if (!compareQuery) {
+            primaryTrendData = await fetchPublicationTrends(query);
+            trendChartInstance = renderTrendTimeline(
+                canvas,
+                query,
+                primaryTrendData,
+                null,
+                null,
+                trendChartInstance,
+            );
+        } else {
+            const compareData = await fetchPublicationTrends(compareQuery);
+            trendChartInstance = renderTrendTimeline(
+                canvas,
+                state.currentQuery || query,
+                primaryTrendData,
+                compareQuery,
+                compareData,
+                trendChartInstance,
+            );
+        }
+    }
+
+    const trendCompareBtn = $('trend-compare-btn');
+    const trendCompareInput = $('trend-compare-input');
+    if (trendCompareBtn && trendCompareInput) {
+        trendCompareBtn.addEventListener('click', () => {
+            const cmp = trendCompareInput.value.trim();
+            if (!cmp || !state.currentQuery) return;
+            updateTrendTimeline(state.currentQuery, cmp);
+        });
+    }
+
     async function triggerWorkspaceSearch(query) {
+        updateTrendTimeline(query);
         // Reset UI Elements
         state.currentQuery = query;
         if (workspaceTitle) workspaceTitle.innerText = query;
