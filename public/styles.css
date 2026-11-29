@@ -1304,3 +1304,26 @@ a:focus-visible,
     border-color: rgba(245, 158, 11, 0.45);
     color: #fbbf24;
 }
+
+/* Issue #01: Open Access Finder Badge */
+.oa-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.12);
+    backdrop-filter: blur(6px);
+}
+
+.dark .oa-badge {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.35);
+}

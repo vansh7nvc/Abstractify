@@ -16,6 +16,7 @@ import {
 import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
+import { verifyPaperOpenAccess } from './js/open-access.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -693,7 +694,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="material-symbols-outlined text-sm">format_quote</span>
                         ${paper.citations || paper.citationCount || 0} citations
                     </span>
-                    <div class="flex items-center gap-2">
+                    <div class="paper-card-actions flex items-center gap-2">
                         ${paper.downloadUrl && /^https?:\/\//i.test(paper.downloadUrl) ? `<a href="${paper.downloadUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="oa-pdf-badge px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded text-[11px] flex items-center gap-1 transition-colors" title="Open legal free PDF"><span class="material-symbols-outlined text-xs">picture_as_pdf</span><span>Read Free PDF</span></a>` : ''}
                         ${paper.doi ? `<a href="https://doi.org/${encodeURIComponent(paper.doi)}" target="_blank" rel="noopener" class="text-primary hover:underline flex items-center gap-0.5"><span>DOI</span><span class="material-symbols-outlined text-xs">open_in_new</span></a>` : ''}
                         <button class="inspect-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer">
@@ -730,6 +731,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             resultsList.appendChild(card);
             verifyPaperRetraction(paper, card);
+            verifyPaperOpenAccess(paper, card, idx * 100);
         });
     }
 
