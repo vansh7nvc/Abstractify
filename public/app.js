@@ -608,8 +608,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const banner = document.createElement('div');
                 banner.className =
                     'retraction-banner text-xs font-mono flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-rose-500/30';
-                banner.innerHTML =
-                    '<span class="material-symbols-outlined text-sm text-rose-500">gpp_maybe</span><span><strong>CRITICAL WARNING:</strong> Retracted in Crossmark metadata.</span>';
+                banner.innerHTML = data.noticeDoi
+                    ? `<span class="material-symbols-outlined text-sm text-rose-500">gpp_maybe</span><span><strong>CRITICAL WARNING:</strong> Retracted in Crossmark metadata${data.updatedDate ? ` (${data.updatedDate})` : ''}. <a href="https://doi.org/${encodeURIComponent(data.noticeDoi)}" target="_blank" rel="noopener" class="underline text-rose-600 ml-1">View Notice</a></span>`
+                    : '<span class="material-symbols-outlined text-sm text-rose-500">gpp_maybe</span><span><strong>CRITICAL WARNING:</strong> Retracted in Crossmark metadata.</span>';
                 contentContainer.insertBefore(banner, contentContainer.firstChild);
             }
         } else if (data.hasCorrections) {
@@ -941,6 +942,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (exportCsvBtn) exportCsvBtn.classList.remove('hidden');
 
         state.matrixData.forEach((row) => {
+            const matchedPaper = (state.searchResults || []).find(
+                (p) => p.title && row.title && p.title.toLowerCase().trim() === row.title.toLowerCase().trim(),
+            );
             const tr = document.createElement('tr');
             tr.className = 'border-b editorial-rule hover:bg-primary/[0.015] transition-colors';
             tr.innerHTML = `
@@ -949,6 +953,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td class="py-6 font-mono text-[11px] text-secondary max-w-xs"></td>
                 <td class="py-6 font-mono text-[11px] text-secondary max-w-xs"></td>
                 <td class="py-6 font-mono text-[11px] text-secondary max-w-xs"></td>
+                <td class="py-6 font-mono text-[11px]"></td>
             `;
             const cells = tr.querySelectorAll('td');
             if (cells[0]) cells[0].textContent = row.title || 'N/A';
@@ -956,6 +961,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cells[2]) cells[2].textContent = row.methodology || 'N/A';
             if (cells[3]) cells[3].textContent = row.outcomes || 'N/A';
             if (cells[4]) cells[4].textContent = row.limitations || 'N/A';
+            if (cells[5]) {
+                if (matchedPaper?.isRetracted) {
+                    cells[5].innerHTML = '<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 border border-rose-500/30 font-bold">Retracted</span>';
+                } else if (matchedPaper?.hasCorrections) {
+                    cells[5].innerHTML = '<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 border border-amber-500/30">Corrected</span>';
+                } else {
+                    cells[5].innerHTML = '<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 border border-emerald-500/30">Verified</span>';
+                }
+            }
             matrixBody.appendChild(tr);
         });
     }
