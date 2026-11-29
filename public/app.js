@@ -437,47 +437,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    let trendChartInstance = null;
-    let primaryTrendData = [];
-
-    async function updateTrendTimeline(query, compareQuery = null) {
-        const canvas = $('trend-timeline-chart');
-        if (!canvas) return;
-        if (!compareQuery) {
-            primaryTrendData = await fetchPublicationTrends(query);
-            trendChartInstance = renderTrendTimeline(
-                canvas,
-                query,
-                primaryTrendData,
-                null,
-                null,
-                trendChartInstance,
-            );
-        } else {
-            const compareData = await fetchPublicationTrends(compareQuery);
-            trendChartInstance = renderTrendTimeline(
-                canvas,
-                state.currentQuery || query,
-                primaryTrendData,
-                compareQuery,
-                compareData,
-                trendChartInstance,
-            );
+    let researchMapState = null;
+    async function initMap(query) {
+        const container = $('research-map-container');
+        const summary = $('research-map-summary');
+        if (!container) return;
+        if (summary) summary.textContent = 'Mapping global institutions...';
+        const institutions = await fetchOpenAlexInstitutions(query);
+        researchMapState = renderResearchMap(container, institutions, researchMapState);
+        if (summary) {
+            summary.textContent =
+                institutions.length > 0
+                    ? `${institutions.length} publishing institution${institutions.length === 1 ? '' : 's'} mapped`
+                    : 'No institutional geolocation data found for this query';
         }
     }
 
-    const trendCompareBtn = $('trend-compare-btn');
-    const trendCompareInput = $('trend-compare-input');
-    if (trendCompareBtn && trendCompareInput) {
-        trendCompareBtn.addEventListener('click', () => {
-            const cmp = trendCompareInput.value.trim();
-            if (!cmp || !state.currentQuery) return;
-            updateTrendTimeline(state.currentQuery, cmp);
-        });
-    }
-
     async function triggerWorkspaceSearch(query) {
-        updateTrendTimeline(query);
+        initMap(query);
         // Reset UI Elements
         state.currentQuery = query;
         if (workspaceTitle) workspaceTitle.innerText = query;
@@ -930,6 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const data = await res.json();
             applyConsensusData(data);
+            trackConsensusGenerated();
         } catch (err) {
             console.error('Consensus error:', err);
             consensusSummaryText.innerText = `Could not classify consensus. ${err.message}`;
@@ -1003,6 +981,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const data = await res.json();
             applyMatrixData(data.matrix || []);
+            trackComparisonGenerated();
         } catch (err) {
             console.error('Matrix error:', err);
             matrixBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-red-800 italic">Error extracting parameters: ${err.message}</td></tr>`;
@@ -1546,6 +1525,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const style = bibStyleSelect ? bibStyleSelect.value : 'apa';
             const content = exportBibliography(selectedPapers, style);
+            trackExportTriggered(style);
             const safeQuery = (state.currentQuery || 'references').replace(/[^a-zA-Z0-9]/g, '_');
 
             let ext = 'txt';
@@ -1937,6 +1917,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (!res.ok) throw new Error('Upload failed');
+            trackPdfUploaded();
             const data = await res.json();
 
             // Store chunks in client-side state for chat RAG
