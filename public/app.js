@@ -696,6 +696,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="flex items-center gap-2">
                         ${paper.downloadUrl && /^https?:\/\//i.test(paper.downloadUrl) ? `<a href="${paper.downloadUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="oa-pdf-badge px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded text-[11px] flex items-center gap-1 transition-colors" title="Open legal free PDF"><span class="material-symbols-outlined text-xs">picture_as_pdf</span><span>Read Free PDF</span></a>` : ''}
                         ${paper.doi ? `<a href="https://doi.org/${encodeURIComponent(paper.doi)}" target="_blank" rel="noopener" class="text-primary hover:underline flex items-center gap-0.5"><span>DOI</span><span class="material-symbols-outlined text-xs">open_in_new</span></a>` : ''}
+                        <button class="find-similar-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer flex items-center gap-1" title="Find Similar Papers">
+                            <span class="material-symbols-outlined text-xs">manage_search</span><span>Find Similar</span>
+                        </button>
                         <button class="inspect-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer">
                             Inspect Intents
                         </button>
@@ -723,6 +726,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendChat('System', `Publication #${idxStr} selected: "${paper.title}"`);
                 loadCitationContext(paper);
 
+                if (e.target.closest('.find-similar-btn')) {
+                    e.stopPropagation();
+                    openRecommendModal(paper);
+                    return;
+                }
                 if (e.target.closest('.inspect-btn')) {
                     switchWorkspaceTab('tab-copilot');
                 }

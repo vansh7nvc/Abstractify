@@ -884,6 +884,24 @@
         </div>
     </div>
 
+    <!-- Recommendations Modal (Issue #09) -->
+    <div id="recommend-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="recommend-modal-title">
+        <div class="bg-surface border border-outline rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b editorial-rule">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/70">Semantic Scholar Graph</span>
+                    <h3 id="recommend-modal-title" class="serif-heading text-lg font-bold text-primary">Recommended Similar Papers</h3>
+                </div>
+                <button id="close-recommend-modal-btn" class="text-secondary hover:text-primary p-1 rounded cursor-pointer" aria-label="Close recommendations modal">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div id="recommend-modal-body" class="p-6 overflow-y-auto space-y-3">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
     <!-- Session Notification Toast (Issue #18) -->
     <div id="session-toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 bg-surface border border-outline rounded-lg shadow-xl font-mono text-xs text-primary flex items-center gap-2 pointer-events-none opacity-0 transition-opacity duration-300" role="status" aria-live="polite">
         <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base">bookmark_check</span>
