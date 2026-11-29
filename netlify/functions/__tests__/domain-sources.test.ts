@@ -210,5 +210,87 @@ describe('Specialized Domain Search Integrations: NASA ADS, DBLP, DOAJ (Issue #3
             });
             expect(parseDoajResponse({})).toEqual([]);
         });
+
+        it('covers empty queries, HTTP errors, timeouts, and missing optional fields across all three adapters', async () => {
+            expect(await searchNasaAds('  ')).toEqual([]);
+            expect(await searchDblp('  ')).toEqual([]);
+            expect(await searchDoaj('  ')).toEqual([]);
+
+            expect(extractDoajDoi(undefined)).toBeUndefined();
+            expect(extractDoajFullTextUrl(undefined)).toBeUndefined();
+            expect(
+                extractDoajFullTextUrl({
+                    link: [{ type: 'fulltext', url: 'https://example.org/html' }],
+                }),
+            ).toBe('https://example.org/html');
+
+            expect(parseDblpAuthors({})).toEqual([]);
+            expect(parseDblpAuthors({ authors: { author: 'Single String Author' } })).toEqual([
+                'Single String Author',
+            ]);
+            expect(
+                parseDblpResponse({
+                    result: {
+                        hits: {
+                            hit: [
+                                {},
+                                {
+                                    info: {
+                                        title: 'Journal Paper',
+                                        venue: ['IEEE TSE'],
+                                        type: 'Journal Articles',
+                                        ee: ['https://example.org/article'],
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                }),
+            ).toHaveLength(1);
+
+            expect(
+                parseNasaAdsDocs([
+                    {
+                        title: 'String Title',
+                        abstract:
+                            'Sufficiently long astrophysics abstract without bibcode, year, or doi.',
+                    },
+                ]),
+            ).toHaveLength(1);
+
+            expect(
+                parseDoajResponse({
+                    results: [
+                        {},
+                        { bibjson: { title: 'Short', abstract: 'Too short' } },
+                        {
+                            bibjson: {
+                                title: 'Valid Open Access Paper Without Year or License',
+                                abstract:
+                                    'A sufficiently long abstract describing open-access peer-reviewed methodology.',
+                            },
+                        },
+                    ],
+                }),
+            ).toHaveLength(1);
+
+            process.env.NASA_ADS_TOKEN = 'tok';
+            vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 500 } as any);
+            expect(await searchNasaAds('stars')).toEqual([]);
+            expect(await searchDblp('compilers')).toEqual([]);
+            expect(await searchDoaj('biology')).toEqual([]);
+
+            const abortErr = new Error('Timeout');
+            abortErr.name = 'AbortError';
+            vi.spyOn(globalThis, 'fetch').mockRejectedValue(abortErr);
+            expect(await searchNasaAds('stars')).toEqual([]);
+            expect(await searchDblp('compilers')).toEqual([]);
+            expect(await searchDoaj('biology')).toEqual([]);
+
+            vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network down'));
+            expect(await searchNasaAds('stars')).toEqual([]);
+            expect(await searchDblp('compilers')).toEqual([]);
+            expect(await searchDoaj('biology')).toEqual([]);
+        });
     });
 });
