@@ -12,6 +12,14 @@ import { searchPubMed } from './search/sources/pubmed.js';
 import { searchCoreApi } from './search/sources/core-api.js';
 import { searchArxiv } from './search/sources/arxiv.js';
 import { searchCrossref } from './search/sources/crossref.js';
+import { searchEuropePmc } from './search/sources/europe-pmc.js';
+import { searchBiorxiv } from './search/sources/biorxiv.js';
+import { searchNasaAds } from './search/sources/nasa-ads.js';
+import { searchDblp } from './search/sources/dblp.js';
+import { searchDoaj } from './search/sources/doaj.js';
+import { enrichPapersWithUnpaywall } from './search/sources/unpaywall.js';
+import { deduplicatePapers } from './search/deduplicator.js';
+import { rankPapersHybrid } from './search/ranker.js';
 
 export default async (req: Request, context: Context) => {
     // Enable CORS for localhost testing if needed (though Netlify takes care of routing)
@@ -117,135 +125,36 @@ export default async (req: Request, context: Context) => {
             }
         }
 
-        // 2. Query PubMed & MEDLINE Biomedical Repository (Issue #25)
-        try {
-            const pubmedPapers = await searchPubMed(query, 15);
-            if (pubmedPapers.length > 0) {
-                const seenDois = new Set(papers.map((p) => p.doi?.toLowerCase()).filter(Boolean));
-                const seenTitles = new Set(papers.map((p) => p.title.toLowerCase().trim()));
+        // 2. Query all specialized literature repositories in parallel (Issues #25-#30)
+        const sourceTasks: Array<{ name: string; promise: Promise<Paper[]> }> = [
+            { name: 'PubMed', promise: searchPubMed(query, 15) },
+            { name: 'CORE', promise: searchCoreApi(query, 15) },
+            { name: 'arXiv', promise: searchArxiv(query, 15) },
+            { name: 'Crossref', promise: searchCrossref(query, 15) },
+            { name: 'Europe PMC', promise: searchEuropePmc(query, 15) },
+            { name: 'bioRxiv', promise: searchBiorxiv(query, 10) },
+            { name: 'NASA ADS', promise: searchNasaAds(query, 10) },
+            { name: 'DBLP', promise: searchDblp(query, 10) },
+            { name: 'DOAJ', promise: searchDoaj(query, 10) },
+        ];
 
-                for (const pmPaper of pubmedPapers) {
-                    const doiMatch = pmPaper.doi && seenDois.has(pmPaper.doi.toLowerCase());
-                    const titleMatch = seenTitles.has(pmPaper.title.toLowerCase().trim());
-                    if (!doiMatch && !titleMatch) {
-                        papers.push(pmPaper);
-                        if (pmPaper.doi) seenDois.add(pmPaper.doi.toLowerCase());
-                        seenTitles.add(pmPaper.title.toLowerCase().trim());
+        const settled = await Promise.allSettled(sourceTasks.map((t) => t.promise));
+        settled.forEach((outcome, idx) => {
+            const sourceName = sourceTasks[idx].name;
+            if (outcome.status === 'fulfilled' && Array.isArray(outcome.value)) {
+                for (const p of outcome.value) {
+                    if (!p.sources || p.sources.length === 0) {
+                        p.sources = [sourceName];
                     }
+                    papers.push(p);
                 }
+            } else if (outcome.status === 'rejected') {
+                console.warn(`[Search] ${sourceName} integration error:`, outcome.reason);
             }
-        } catch (pubmedErr) {
-            console.warn('[Search] PubMed integration error:', pubmedErr);
-        }
+        });
 
-        // 3. Query CORE API v3 Open-Access Repository (Issue #26)
-        try {
-            const corePapers = await searchCoreApi(query, 15);
-            if (corePapers.length > 0) {
-                const seenDois = new Map(
-                    papers.filter((p) => p.doi).map((p) => [p.doi!.toLowerCase(), p]),
-                );
-                const seenTitles = new Map(papers.map((p) => [p.title.toLowerCase().trim(), p]));
-
-                for (const corePaper of corePapers) {
-                    const existingByDoi = corePaper.doi
-                        ? seenDois.get(corePaper.doi.toLowerCase())
-                        : undefined;
-                    const existingByTitle = seenTitles.get(corePaper.title.toLowerCase().trim());
-                    const existing = existingByDoi || existingByTitle;
-
-                    if (existing) {
-                        // Enrich existing paper with downloadUrl if missing
-                        if (!existing.downloadUrl && corePaper.downloadUrl) {
-                            existing.downloadUrl = corePaper.downloadUrl;
-                        }
-                    } else {
-                        papers.push(corePaper);
-                        if (corePaper.doi) seenDois.set(corePaper.doi.toLowerCase(), corePaper);
-                        seenTitles.set(corePaper.title.toLowerCase().trim(), corePaper);
-                    }
-                }
-            }
-        } catch (coreErr) {
-            console.warn('[Search] CORE API integration error:', coreErr);
-        }
-
-        // 4. Query arXiv Preprint Server (Issue #27)
-        try {
-            const arxivPapers = await searchArxiv(query, 15);
-            if (arxivPapers.length > 0) {
-                const seenDois = new Map(
-                    papers.filter((p) => p.doi).map((p) => [p.doi!.toLowerCase(), p]),
-                );
-                const seenTitles = new Map(papers.map((p) => [p.title.toLowerCase().trim(), p]));
-
-                for (const axPaper of arxivPapers) {
-                    const existingByDoi = axPaper.doi
-                        ? seenDois.get(axPaper.doi.toLowerCase())
-                        : undefined;
-                    const existingByTitle = seenTitles.get(axPaper.title.toLowerCase().trim());
-                    const existing = existingByDoi || existingByTitle;
-
-                    if (existing) {
-                        if (!existing.downloadUrl && axPaper.downloadUrl) {
-                            existing.downloadUrl = axPaper.downloadUrl;
-                        }
-                        if (!existing.primaryCategory && axPaper.primaryCategory) {
-                            existing.primaryCategory = axPaper.primaryCategory;
-                        }
-                    } else {
-                        papers.push(axPaper);
-                        if (axPaper.doi) seenDois.set(axPaper.doi.toLowerCase(), axPaper);
-                        seenTitles.set(axPaper.title.toLowerCase().trim(), axPaper);
-                    }
-                }
-            }
-        } catch (arxivErr) {
-            console.warn('[Search] arXiv integration error:', arxivErr);
-        }
-
-        // 5. Query Crossref API Connector (Issue #28)
-        try {
-            const crossrefPapers = await searchCrossref(query, 15);
-            if (crossrefPapers.length > 0) {
-                const seenDois = new Map(
-                    papers.filter((p) => p.doi).map((p) => [p.doi!.toLowerCase(), p]),
-                );
-                const seenTitles = new Map(papers.map((p) => [p.title.toLowerCase().trim(), p]));
-
-                for (const crPaper of crossrefPapers) {
-                    const existingByDoi = crPaper.doi
-                        ? seenDois.get(crPaper.doi.toLowerCase())
-                        : undefined;
-                    const existingByTitle = seenTitles.get(crPaper.title.toLowerCase().trim());
-                    const existing = existingByDoi || existingByTitle;
-
-                    if (existing) {
-                        if (crPaper.citations > existing.citations || existing.citations === 0) {
-                            existing.citations = crPaper.citations;
-                        }
-                        if (!existing.publisher && crPaper.publisher) {
-                            existing.publisher = crPaper.publisher;
-                        }
-                        if (!existing.journal && crPaper.journal) {
-                            existing.journal = crPaper.journal;
-                        }
-                        if (crPaper.isRetracted !== undefined) {
-                            existing.isRetracted = crPaper.isRetracted;
-                        }
-                        if (crPaper.hasCorrections !== undefined) {
-                            existing.hasCorrections = crPaper.hasCorrections;
-                        }
-                    } else {
-                        papers.push(crPaper);
-                        if (crPaper.doi) seenDois.set(crPaper.doi.toLowerCase(), crPaper);
-                        seenTitles.set(crPaper.title.toLowerCase().trim(), crPaper);
-                    }
-                }
-            }
-        } catch (crossrefErr) {
-            console.warn('[Search] Crossref integration error:', crossrefErr);
-        }
+        // 3. Deduplicate across all sources (Issue #35)
+        papers = deduplicatePapers(papers);
 
         if (papers.length === 0) {
             return new Response(JSON.stringify({ papers: [] }), {
@@ -253,42 +162,36 @@ export default async (req: Request, context: Context) => {
             });
         }
 
-        // 6. Vector re-ranking if Gemini API key is available
+        // 4. Hybrid Cross-Ranking with optional Gemini vector similarity (Issue #35)
+        const vectorScores = new Map<string, number>();
         if (geminiKey) {
             try {
-                // Embed query
                 const queryVector = await callGeminiEmbedding(query, geminiKey);
-
-                // Embed abstracts in parallel (using Promise.all)
-                const embedPromises = papers.map(async (paper) => {
-                    try {
-                        const textToEmbed = `${paper.title}. ${paper.abstract}`;
-                        const vector = await callGeminiEmbedding(textToEmbed, geminiKey);
-                        const score = cosineSimilarity(queryVector, vector);
-                        return { paper, score };
-                    } catch (e) {
-                        // fallback score
-                        return { paper, score: 0 };
-                    }
-                });
-
-                const scoredPapers = await Promise.all(embedPromises);
-
-                // Sort by score descending
-                scoredPapers.sort((a, b) => b.score - a.score);
-                papers = scoredPapers.map((sp) => sp.paper);
+                await Promise.all(
+                    papers.map(async (paper) => {
+                        try {
+                            const textToEmbed = `${paper.title}. ${paper.abstract}`;
+                            const vector = await callGeminiEmbedding(textToEmbed, geminiKey);
+                            vectorScores.set(paper.id, cosineSimilarity(queryVector, vector));
+                        } catch {
+                            vectorScores.set(paper.id, 0);
+                        }
+                    }),
+                );
             } catch (err) {
-                console.error('Vector re-ranking failed:', err);
-                // Fallback to sorting by citation count + relevance
-                papers.sort((a, b) => b.citations - a.citations);
+                console.error('Vector embedding failed; ranking with BM25 + citations:', err);
             }
-        } else {
-            // No Gemini API Key: Fallback to sorting by citations count
-            papers.sort((a, b) => b.citations - a.citations);
         }
 
-        // Keep top 10 papers
+        papers = rankPapersHybrid(query, papers, {
+            vectorScores: vectorScores.size > 0 ? vectorScores : undefined,
+        });
+
+        // Keep top 10 papers and enrich missing PDFs via Unpaywall (Issue #31)
         const finalPapers = papers.slice(0, 10);
+        await enrichPapersWithUnpaywall(finalPapers).catch((err) =>
+            console.warn('[Search] Unpaywall enrichment error:', err),
+        );
 
         // Asynchronously populate Redis cache
         cacheSet(cacheKey, finalPapers, 86400).catch((err) =>

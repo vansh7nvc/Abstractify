@@ -17,6 +17,7 @@ export interface Paper {
     publisher?: string;
     isRetracted?: boolean;
     hasCorrections?: boolean;
+    sources?: string[];
 }
 
 // Retrieve API keys from headers or environment
