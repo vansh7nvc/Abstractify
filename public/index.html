@@ -57,6 +57,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+    <!-- Leaflet.js Research Geography Map (Issue #06) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body class="font-sans antialiased paper-texture min-h-screen show-landing">
@@ -540,6 +543,21 @@
                     <span id="network-stats-badge" class="font-mono text-[10px] text-secondary-muted bg-surface px-2.5 py-1 rounded border border-outline">
                         Interactive Lineage Graph • Draggable Nodes • Click to Inspect
                     </span>
+                </div>
+
+                <!-- Research Geography Map (Issue #06) -->
+                <div class="folio-card p-6 space-y-4 mt-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Global Footprint</span>
+                            <h3 class="serif-heading text-xl font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">public</span>
+                                <span>Research Geography Map</span>
+                            </h3>
+                        </div>
+                        <span id="research-map-summary" class="font-mono text-xs text-secondary">Run a search to plot publishing institutions</span>
+                    </div>
+                    <div id="research-map-container" class="research-map-container"></div>
                 </div>
             </div>
 

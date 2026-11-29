@@ -16,6 +16,7 @@ import {
 import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
+import { fetchOpenAlexInstitutions, renderResearchMap } from './js/research-map.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -436,7 +437,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    let researchMapState = null;
+    async function initMap(query) {
+        const container = $('research-map-container');
+        const summary = $('research-map-summary');
+        if (!container) return;
+        if (summary) summary.textContent = 'Mapping global institutions...';
+        const institutions = await fetchOpenAlexInstitutions(query);
+        researchMapState = renderResearchMap(container, institutions, researchMapState);
+        if (summary) {
+            summary.textContent =
+                institutions.length > 0
+                    ? `${institutions.length} publishing institution${institutions.length === 1 ? '' : 's'} mapped`
+                    : 'No institutional geolocation data found for this query';
+        }
+    }
+
     async function triggerWorkspaceSearch(query) {
+        initMap(query);
         // Reset UI Elements
         state.currentQuery = query;
         if (workspaceTitle) workspaceTitle.innerText = query;
