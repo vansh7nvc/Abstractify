@@ -61,6 +61,11 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <link rel="stylesheet" href="styles.css">
+    <!-- Plausible Privacy Analytics (Issue #14) -->
+    <script defer data-domain="abstractify1.netlify.app" src="https://plausible.io/js/script.tagged-events.js"></script>
+    <script>
+        window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments); };
+    </script>
 </head>
 <body class="font-sans antialiased paper-texture min-h-screen show-landing">
 
@@ -402,6 +407,26 @@
                         </div>
                     </div>
                 </article>
+
+                <!-- Research Trend Timeline (Issue #17) -->
+                <div class="folio-card p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Publication Velocity</span>
+                            <h3 class="serif-heading text-xl font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">trending_up</span>
+                                <span>Research Trend Timeline</span>
+                            </h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="trend-compare-input" type="text" placeholder="Overlay topic to compare..." class="text-xs font-mono bg-surface border border-outline rounded-lg px-3 py-1.5 text-primary focus:ring-primary/20" />
+                            <button id="trend-compare-btn" type="button" class="secondary-btn text-xs py-1.5 px-3">Compare</button>
+                        </div>
+                    </div>
+                    <div id="trend-timeline-container" class="trend-timeline-container">
+                        <canvas id="trend-timeline-chart"></canvas>
+                    </div>
+                </div>
             </div>
 
             <!-- ========================================================= -->
@@ -448,16 +473,17 @@
                     <table class="matrix-table">
                         <thead>
                             <tr>
-                                <th style="width: 25%;">Publication</th>
-                                <th style="width: 15%;">Dataset Size (n)</th>
-                                <th style="width: 20%;">Core Methodology</th>
-                                <th style="width: 20%;">Primary Outcomes</th>
-                                <th style="width: 20%;">Limitations</th>
+                                <th style="width: 22%;">Publication</th>
+                                <th style="width: 13%;">Dataset Size (n)</th>
+                                <th style="width: 18%;">Core Methodology</th>
+                                <th style="width: 18%;">Primary Outcomes</th>
+                                <th style="width: 17%;">Limitations</th>
+                                <th style="width: 12%;">Reliability Status</th>
                             </tr>
                         </thead>
                         <tbody id="matrix-body">
                             <tr>
-                                <td colspan="5" class="py-12 text-center text-secondary italic">
+                                <td colspan="6" class="py-12 text-center text-secondary italic">
                                     No data available. Perform a search to extract structured parameters across papers.
                                 </td>
                             </tr>
@@ -898,6 +924,24 @@
                 <div id="sessions-list" class="max-h-80 overflow-y-auto space-y-2.5 pr-1">
                     <!-- Session cards dynamically rendered -->
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Modal (Issue #09) -->
+    <div id="recommend-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="recommend-modal-title">
+        <div class="bg-surface border border-outline rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b editorial-rule">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/70">Semantic Scholar Graph</span>
+                    <h3 id="recommend-modal-title" class="serif-heading text-lg font-bold text-primary">Recommended Similar Papers</h3>
+                </div>
+                <button id="close-recommend-modal-btn" class="text-secondary hover:text-primary p-1 rounded cursor-pointer" aria-label="Close recommendations modal">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div id="recommend-modal-body" class="p-6 overflow-y-auto space-y-3">
+                <!-- Populated dynamically -->
             </div>
         </div>
     </div>
