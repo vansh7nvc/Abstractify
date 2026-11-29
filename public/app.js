@@ -621,6 +621,82 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (_) {}
     }
 
+    async function openRecommendModal(sourcePaper) {
+        const modal = $('recommend-modal');
+        const bodyEl = $('recommend-modal-body');
+        const titleEl = $('recommend-modal-title');
+        const closeBtn = $('close-recommend-modal-btn');
+        if (!modal || !bodyEl) return;
+
+        if (titleEl) {
+            titleEl.textContent = `Similar to: ${sourcePaper.title || 'Selected Paper'}`;
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        bodyEl.innerHTML =
+            '<div class="py-8 text-center font-mono text-xs text-secondary">Fetching Semantic Scholar graph recommendations...</div>';
+
+        const closeRec = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+        if (closeBtn) closeBtn.onclick = closeRec;
+
+        try {
+            const res = await fetch('/api/recommend', {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify({
+                    paperId:
+                        sourcePaper.id && !String(sourcePaper.id).includes(':')
+                            ? sourcePaper.id
+                            : undefined,
+                    doi: sourcePaper.doi,
+                    limit: 10,
+                }),
+            });
+            const data = await res.json();
+            const recs = Array.isArray(data?.papers) ? data.papers : [];
+            if (recs.length === 0) {
+                bodyEl.innerHTML =
+                    '<div class="py-8 text-center text-sm text-secondary italic">No similar papers returned for this publication.</div>';
+                return;
+            }
+
+            bodyEl.innerHTML = '';
+            recs.forEach((rec) => {
+                const item = document.createElement('div');
+                item.className = 'p-4 rounded-lg border border-outline bg-surface-muted space-y-2';
+                const simPct = Math.round((rec.similarityScore || 0.8) * 100);
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <h4 class="rec-title font-semibold text-sm text-primary"></h4>
+                        <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary shrink-0">${simPct}% Match</span>
+                    </div>
+                    <div class="rec-meta font-mono text-[11px] text-secondary"></div>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button class="add-rec-btn px-2.5 py-1 text-[11px] font-mono bg-primary text-white rounded hover:bg-primary-hover transition-colors cursor-pointer">+ Add to Workspace</button>
+                    </div>
+                `;
+                item.querySelector('.rec-title').textContent = rec.title || 'Untitled';
+                item.querySelector('.rec-meta').textContent = `${rec.year || 'N/A'} • ${rec.citations || 0} citations`;
+                const addBtn = item.querySelector('.add-rec-btn');
+                addBtn.addEventListener('click', () => {
+                    if (!state.searchResults.some((p) => p.id === rec.id)) {
+                        state.searchResults.push(rec);
+                        renderPaperCards();
+                    }
+                    addBtn.textContent = 'Added';
+                    addBtn.disabled = true;
+                });
+                bodyEl.appendChild(item);
+            });
+        } catch {
+            bodyEl.innerHTML =
+                '<div class="py-8 text-center text-sm text-rose-600">Failed to load recommendations.</div>';
+        }
+    }
+
     function renderPaperCards() {
         resultsList.innerHTML = '';
 
