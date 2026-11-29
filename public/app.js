@@ -16,6 +16,13 @@ import {
 import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
+import {
+    trackSearchPerformed,
+    trackConsensusGenerated,
+    trackComparisonGenerated,
+    trackPdfUploaded,
+    trackExportTriggered,
+} from './js/analytics.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -437,6 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function triggerWorkspaceSearch(query) {
+        trackSearchPerformed(query.length);
         // Reset UI Elements
         state.currentQuery = query;
         if (workspaceTitle) workspaceTitle.innerText = query;
@@ -793,6 +801,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const data = await res.json();
             applyConsensusData(data);
+            trackConsensusGenerated();
         } catch (err) {
             console.error('Consensus error:', err);
             consensusSummaryText.innerText = `Could not classify consensus. ${err.message}`;
@@ -853,6 +862,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const data = await res.json();
             applyMatrixData(data.matrix || []);
+            trackComparisonGenerated();
         } catch (err) {
             console.error('Matrix error:', err);
             matrixBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-red-800 italic">Error extracting parameters: ${err.message}</td></tr>`;
@@ -1396,6 +1406,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const style = bibStyleSelect ? bibStyleSelect.value : 'apa';
             const content = exportBibliography(selectedPapers, style);
+            trackExportTriggered(style);
             const safeQuery = (state.currentQuery || 'references').replace(/[^a-zA-Z0-9]/g, '_');
 
             let ext = 'txt';
@@ -1787,6 +1798,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (!res.ok) throw new Error('Upload failed');
+            trackPdfUploaded();
             const data = await res.json();
 
             // Store chunks in client-side state for chat RAG
