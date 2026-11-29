@@ -57,6 +57,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+    <!-- Chart.js Research Trend Timeline (Issue #17) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="styles.css">
     <!-- Plausible Privacy Analytics (Issue #14) -->
     <script defer data-domain="abstractify1.netlify.app" src="https://plausible.io/js/script.tagged-events.js"></script>
@@ -404,6 +406,26 @@
                         </div>
                     </div>
                 </article>
+
+                <!-- Research Trend Timeline (Issue #17) -->
+                <div class="folio-card p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Publication Velocity</span>
+                            <h3 class="serif-heading text-xl font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">trending_up</span>
+                                <span>Research Trend Timeline</span>
+                            </h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="trend-compare-input" type="text" placeholder="Overlay topic to compare..." class="text-xs font-mono bg-surface border border-outline rounded-lg px-3 py-1.5 text-primary focus:ring-primary/20" />
+                            <button id="trend-compare-btn" type="button" class="secondary-btn text-xs py-1.5 px-3">Compare</button>
+                        </div>
+                    </div>
+                    <div id="trend-timeline-container" class="trend-timeline-container">
+                        <canvas id="trend-timeline-chart"></canvas>
+                    </div>
+                </div>
             </div>
 
             <!-- ========================================================= -->

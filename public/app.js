@@ -443,6 +443,45 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    let trendChartInstance = null;
+    let primaryTrendData = [];
+
+    async function updateTrendTimeline(query, compareQuery = null) {
+        const canvas = $('trend-timeline-chart');
+        if (!canvas) return;
+        if (!compareQuery) {
+            primaryTrendData = await fetchPublicationTrends(query);
+            trendChartInstance = renderTrendTimeline(
+                canvas,
+                query,
+                primaryTrendData,
+                null,
+                null,
+                trendChartInstance,
+            );
+        } else {
+            const compareData = await fetchPublicationTrends(compareQuery);
+            trendChartInstance = renderTrendTimeline(
+                canvas,
+                state.currentQuery || query,
+                primaryTrendData,
+                compareQuery,
+                compareData,
+                trendChartInstance,
+            );
+        }
+    }
+
+    const trendCompareBtn = $('trend-compare-btn');
+    const trendCompareInput = $('trend-compare-input');
+    if (trendCompareBtn && trendCompareInput) {
+        trendCompareBtn.addEventListener('click', () => {
+            const cmp = trendCompareInput.value.trim();
+            if (!cmp || !state.currentQuery) return;
+            updateTrendTimeline(state.currentQuery, cmp);
+        });
+    }
+
     async function triggerWorkspaceSearch(query) {
         trackSearchPerformed(query.length);
         // Reset UI Elements
