@@ -1328,46 +1328,27 @@ a:focus-visible,
     border-color: rgba(52, 211, 153, 0.35);
 }
 
-/* Issue #12: Podcast Audio Briefing Equalizer Wave */
-.audio-playing-wave {
-    display: inline-flex;
-    align-items: flex-end;
-    gap: 2px;
-    height: 16px;
+/* Issue #39: PDF Visual Copilot Reader */
+.pdf-copilot-viewport {
+    position: relative;
+    max-height: 440px;
+    overflow: auto;
+    border: 1px solid var(--outline, #e2ddd5);
+    border-radius: 0.5rem;
+    background: #1e293b;
+    padding: 0.5rem;
+    text-align: center;
 }
 
-.audio-playing-wave span {
-    width: 3px;
-    height: 4px;
-    border-radius: 2px;
-    background: #002147;
-    transition: height 0.2s ease;
+.pdf-page-stage .textLayer {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    user-select: text;
+    line-height: 1.25;
+    overflow: hidden;
 }
 
-.dark .audio-playing-wave span {
-    background: #38bdf8;
-}
-
-.audio-playing-wave.active span {
-    animation: audioWavePulse 0.9s infinite ease-in-out;
-}
-
-.audio-playing-wave.active span:nth-child(2) {
-    animation-delay: 0.15s;
-}
-.audio-playing-wave.active span:nth-child(3) {
-    animation-delay: 0.3s;
-}
-.audio-playing-wave.active span:nth-child(4) {
-    animation-delay: 0.45s;
-}
-
-@keyframes audioWavePulse {
-    0%,
-    100% {
-        height: 4px;
-    }
-    50% {
-        height: 16px;
-    }
+.pdf-page-stage .textLayer ::selection {
+    background: rgba(56, 189, 248, 0.35);
 }
