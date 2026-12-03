@@ -1327,3 +1327,28 @@ a:focus-visible,
     background: rgba(16, 185, 129, 0.18);
     border-color: rgba(52, 211, 153, 0.35);
 }
+
+/* Issue #39: PDF Visual Copilot Reader */
+.pdf-copilot-viewport {
+    position: relative;
+    max-height: 440px;
+    overflow: auto;
+    border: 1px solid var(--outline, #e2ddd5);
+    border-radius: 0.5rem;
+    background: #1e293b;
+    padding: 0.5rem;
+    text-align: center;
+}
+
+.pdf-page-stage .textLayer {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    user-select: text;
+    line-height: 1.25;
+    overflow: hidden;
+}
+
+.pdf-page-stage .textLayer ::selection {
+    background: rgba(56, 189, 248, 0.35);
+}
