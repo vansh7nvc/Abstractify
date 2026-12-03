@@ -32,12 +32,21 @@ export function exportToMarkdown(query, consensus, papers) {
     (papers || []).forEach(p => {
         const authors = (p.authors && p.authors.length > 0) ? p.authors.join(', ') : 'Unknown';
         const doi = p.doi ? `[${p.doi}](https://doi.org/${p.doi})` : 'N/A';
-        const title = (p.title || '').replace(/\|/g, '\\|');
-        const authorStr = authors.replace(/\|/g, '\\|');
+        const title = escapeMarkdownTableCell(p.title);
+        const authorStr = escapeMarkdownTableCell(authors);
         md += `| ${title} | ${authorStr} | ${p.year || 'N/A'} | ${p.citations ?? 0} | ${p.consensusStance || 'Neutral'} | ${doi} |\n`;
     });
 
     return md;
+}
+
+/**
+ * Escape backslashes and pipes for Markdown table cells
+ * @param {string|undefined} value
+ * @returns {string}
+ */
+function escapeMarkdownTableCell(value) {
+    return String(value ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 }
 
 /**
