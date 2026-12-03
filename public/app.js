@@ -17,7 +17,7 @@ import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
 import { verifyPaperOpenAccess } from './js/open-access.js';
-import { TTSManager } from './js/tts.js';
+import { PDFVisualCopilot, computePopoverPosition } from './js/pdf-copilot.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -2041,6 +2041,75 @@ document.addEventListener('DOMContentLoaded', () => {
     // ══════════════════════════════════════════════════════
     if (uploadPdfBtn) {
         uploadPdfBtn.addEventListener('click', () => pdfFileInput.click());
+    }
+
+    const pdfCopilot = new PDFVisualCopilot({
+        canvas: $('pdf-copilot-canvas'),
+        textLayer: $('pdf-copilot-text-layer'),
+        pageIndicator: $('pdf-page-indicator'),
+    });
+
+    $('pdf-prev-page')?.addEventListener('click', () => pdfCopilot.prevPage());
+    $('pdf-next-page')?.addEventListener('click', () => pdfCopilot.nextPage());
+    $('pdf-zoom-in')?.addEventListener('click', () => pdfCopilot.zoomIn());
+    $('pdf-zoom-out')?.addEventListener('click', () => pdfCopilot.zoomOut());
+
+    let copilotSelectionPayload = null;
+    const copilotPopover = $('pdf-copilot-popover');
+    const copilotViewport = $('pdf-copilot-viewport');
+
+    if (copilotViewport && copilotPopover) {
+        copilotViewport.addEventListener('mouseup', () => {
+            const sel = window.getSelection();
+            const text = sel ? sel.toString().trim() : '';
+            if (!text || sel.rangeCount === 0) {
+                copilotPopover.classList.add('hidden');
+                return;
+            }
+            const rect = sel.getRangeAt(0).getBoundingClientRect();
+            const pos = computePopoverPosition(rect, { width: 360, height: 40 });
+            copilotSelectionPayload = {
+                selectedText: text,
+                pageNumber: pdfCopilot.currentPage,
+                boundingBox: {
+                    top: rect.top,
+                    left: rect.left,
+                    width: rect.width,
+                    height: rect.height,
+                },
+                surroundingContext: pdfCopilot.currentPageText.slice(0, 600),
+            };
+            copilotPopover.style.top = `${pos.top}px`;
+            copilotPopover.style.left = `${pos.left}px`;
+            copilotPopover.classList.remove('hidden');
+        });
+
+        copilotPopover.querySelectorAll('.copilot-action-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                if (!copilotSelectionPayload) return;
+                const actionType = btn.dataset.action || 'explain_math';
+                copilotPopover.classList.add('hidden');
+                const outEl = $('pdf-copilot-explanation');
+                if (outEl) {
+                    outEl.classList.remove('hidden');
+                    outEl.textContent = 'Analyzing selection...';
+                }
+                try {
+                    const res = await fetch('/api/pdf-explain-math', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({ ...copilotSelectionPayload, actionType }),
+                    });
+                    const data = await res.json();
+                    if (outEl) {
+                        outEl.innerHTML = `<div class="font-semibold text-primary">${(data.breakdown || '').replace(/\n/g, '<br/>')}</div><div class="italic mt-1">${data.analogy || ''}</div>`;
+                        renderMathInContainer(outEl);
+                    }
+                } catch {
+                    if (outEl) outEl.textContent = 'Failed to analyze selection.';
+                }
+            });
+        });
     }
 
     if (pdfFileInput) {
