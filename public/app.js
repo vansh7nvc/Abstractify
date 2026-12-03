@@ -17,6 +17,7 @@ import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
 import { verifyPaperOpenAccess } from './js/open-access.js';
+import { PDFVisualCopilot, computePopoverPosition } from './js/pdf-copilot.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -791,6 +792,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="paper-card-actions flex items-center gap-2">
                         ${paper.downloadUrl && /^https?:\/\//i.test(paper.downloadUrl) ? `<a href="${paper.downloadUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="oa-pdf-badge px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded text-[11px] flex items-center gap-1 transition-colors" title="Open legal free PDF"><span class="material-symbols-outlined text-xs">picture_as_pdf</span><span>Read Free PDF</span></a>` : ''}
                         ${paper.doi ? `<a href="https://doi.org/${encodeURIComponent(paper.doi)}" target="_blank" rel="noopener" class="text-primary hover:underline flex items-center gap-0.5"><span>DOI</span><span class="material-symbols-outlined text-xs">open_in_new</span></a>` : ''}
+                        <button class="audio-briefing-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer flex items-center gap-1" title="Play Audio Briefing">
+                            <span class="material-symbols-outlined text-xs">podcasts</span><span>Audio</span>
+                        </button>
                         <button class="find-similar-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer flex items-center gap-1" title="Find Similar Papers">
                             <span class="material-symbols-outlined text-xs">manage_search</span><span>Find Similar</span>
                         </button>
@@ -821,6 +825,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendChat('System', `Publication #${idxStr} selected: "${paper.title}"`);
                 loadCitationContext(paper);
 
+                if (e.target.closest('.audio-briefing-btn')) {
+                    e.stopPropagation();
+                    startAudioBriefing({ type: 'paper', paper });
+                    return;
+                }
                 if (e.target.closest('.find-similar-btn')) {
                     e.stopPropagation();
                     openRecommendModal(paper);
@@ -836,6 +845,160 @@ document.addEventListener('DOMContentLoaded', () => {
             verifyPaperOpenAccess(paper, card, idx * 100);
         });
     }
+
+    // ══════════════════════════════════════════════════════
+    //  PODCAST AUDIO BRIEFING (Issue #12)
+    // ══════════════════════════════════════════════════════
+    let currentPodcastTurns = [];
+    const ttsManager = new TTSManager({
+        onTurnChange: (idx, turn) => {
+            const speakerEl = $('podcast-dock-speaker');
+            if (speakerEl) {
+                speakerEl.textContent = `Host ${turn.speaker} • Turn ${idx + 1}/${currentPodcastTurns.length}`;
+            }
+            document.querySelectorAll('#podcast-transcript-body .transcript-turn').forEach((el, i) => {
+                el.classList.toggle('ring-2', i === idx);
+                el.classList.toggle('ring-primary', i === idx);
+                if (i === idx) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        },
+        onStateChange: (nextState) => {
+            const wave = $('podcast-wave');
+            const playBtn = $('podcast-play-pause-btn');
+            if (wave) wave.classList.toggle('active', nextState === 'playing');
+            if (playBtn) {
+                playBtn.textContent =
+                    nextState === 'playing' ? 'Pause' : nextState === 'paused' ? 'Resume' : 'Play';
+            }
+        },
+        onComplete: () => {
+            const speakerEl = $('podcast-dock-speaker');
+            if (speakerEl) speakerEl.textContent = 'Briefing complete';
+        },
+    });
+
+    function populatePodcastVoices() {
+        const selA = $('podcast-voice-a');
+        const selB = $('podcast-voice-b');
+        if (!selA || !selB) return;
+        const voices = ttsManager.getVoices();
+        if (voices.length === 0) return;
+        const { voiceA, voiceB } = ttsManager.autoPairVoices();
+        [selA, selB].forEach((sel, idx) => {
+            sel.innerHTML = '';
+            voices.forEach((v) => {
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = v.name;
+                if ((idx === 0 && voiceA?.name === v.name) || (idx === 1 && voiceB?.name === v.name)) {
+                    opt.selected = true;
+                }
+                sel.appendChild(opt);
+            });
+        });
+    }
+
+    function renderPodcastTranscript(turns) {
+        const body = $('podcast-transcript-body');
+        if (!body) return;
+        body.innerHTML = '';
+        turns.forEach((t, idx) => {
+            const row = document.createElement('div');
+            row.className = 'transcript-turn p-3 rounded-lg border border-outline bg-surface-muted';
+            const label = document.createElement('span');
+            label.className = `font-mono text-[10px] font-bold uppercase mr-2 px-1.5 py-0.5 rounded ${t.speaker === 'A' ? 'bg-primary text-white' : 'bg-emerald-600 text-white'}`;
+            label.textContent = `Host ${t.speaker}`;
+            const text = document.createElement('span');
+            text.textContent = t.text;
+            row.appendChild(label);
+            row.appendChild(text);
+            row.addEventListener('click', () => ttsManager.play(turns, idx));
+            body.appendChild(row);
+        });
+    }
+
+    async function startAudioBriefing(payload) {
+        const dock = $('podcast-player-dock');
+        const titleEl = $('podcast-dock-title');
+        const speakerEl = $('podcast-dock-speaker');
+        if (dock) dock.classList.remove('hidden');
+        if (titleEl) {
+            titleEl.textContent =
+                payload.type === 'consensus'
+                    ? `Consensus: ${payload.query || 'Briefing'}`
+                    : payload.paper?.title || 'Paper Briefing';
+        }
+        if (speakerEl) speakerEl.textContent = 'Generating two-host script...';
+
+        try {
+            const res = await fetch('/api/podcast-script', {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            currentPodcastTurns = Array.isArray(data?.turns) ? data.turns : [];
+            if (currentPodcastTurns.length === 0) {
+                if (speakerEl) speakerEl.textContent = 'Script unavailable';
+                return;
+            }
+            populatePodcastVoices();
+            renderPodcastTranscript(currentPodcastTurns);
+            ttsManager.play(currentPodcastTurns, 0);
+        } catch {
+            if (speakerEl) speakerEl.textContent = 'Failed to generate script';
+        }
+    }
+
+    $('consensus-audio-briefing-btn')?.addEventListener('click', () => {
+        if (!state.consensusData) return;
+        startAudioBriefing({
+            type: 'consensus',
+            query: state.currentQuery,
+            consensus: state.consensusData,
+        });
+    });
+
+    $('podcast-play-pause-btn')?.addEventListener('click', () => {
+        if (ttsManager.state === 'playing') ttsManager.pause();
+        else if (ttsManager.state === 'paused') ttsManager.resume();
+        else if (currentPodcastTurns.length > 0) ttsManager.play(currentPodcastTurns, 0);
+    });
+
+    $('podcast-stop-btn')?.addEventListener('click', () => ttsManager.stop());
+
+    document.querySelectorAll('.podcast-speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const spd = Number(btn.dataset.speed || 1);
+            ttsManager.setSpeed(spd);
+            document.querySelectorAll('.podcast-speed-btn').forEach((b) => {
+                b.classList.toggle('bg-primary', b === btn);
+                b.classList.toggle('text-white', b === btn);
+            });
+        });
+    });
+
+    $('podcast-voice-a')?.addEventListener('change', (e) => {
+        ttsManager.setVoices(e.target.value, null);
+    });
+    $('podcast-voice-b')?.addEventListener('change', (e) => {
+        ttsManager.setVoices(null, e.target.value);
+    });
+
+    $('podcast-transcript-btn')?.addEventListener('click', () => {
+        const modal = $('podcast-transcript-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    });
+    $('close-podcast-transcript-btn')?.addEventListener('click', () => {
+        const modal = $('podcast-transcript-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    });
 
     // ══════════════════════════════════════════════════════
     //  CONSENSUS METER
@@ -1880,29 +2043,133 @@ document.addEventListener('DOMContentLoaded', () => {
         uploadPdfBtn.addEventListener('click', () => pdfFileInput.click());
     }
 
-    if (pdfFileInput) {
-        pdfFileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) handlePdfFile(e.target.files[0]);
+    const pdfCopilot = new PDFVisualCopilot({
+        canvas: $('pdf-copilot-canvas'),
+        textLayer: $('pdf-copilot-text-layer'),
+        pageIndicator: $('pdf-page-indicator'),
+    });
+
+    $('pdf-prev-page')?.addEventListener('click', () => pdfCopilot.prevPage());
+    $('pdf-next-page')?.addEventListener('click', () => pdfCopilot.nextPage());
+    $('pdf-zoom-in')?.addEventListener('click', () => pdfCopilot.zoomIn());
+    $('pdf-zoom-out')?.addEventListener('click', () => pdfCopilot.zoomOut());
+
+    let copilotSelectionPayload = null;
+    const copilotPopover = $('pdf-copilot-popover');
+    const copilotViewport = $('pdf-copilot-viewport');
+
+    if (copilotViewport && copilotPopover) {
+        copilotViewport.addEventListener('mouseup', () => {
+            const sel = window.getSelection();
+            const text = sel ? sel.toString().trim() : '';
+            if (!text || sel.rangeCount === 0) {
+                copilotPopover.classList.add('hidden');
+                return;
+            }
+            const rect = sel.getRangeAt(0).getBoundingClientRect();
+            const pos = computePopoverPosition(rect, { width: 360, height: 40 });
+            copilotSelectionPayload = {
+                selectedText: text,
+                pageNumber: pdfCopilot.currentPage,
+                boundingBox: {
+                    top: rect.top,
+                    left: rect.left,
+                    width: rect.width,
+                    height: rect.height,
+                },
+                surroundingContext: pdfCopilot.currentPageText.slice(0, 600),
+            };
+            copilotPopover.style.top = `${pos.top}px`;
+            copilotPopover.style.left = `${pos.left}px`;
+            copilotPopover.classList.remove('hidden');
+        });
+
+        copilotPopover.querySelectorAll('.copilot-action-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                if (!copilotSelectionPayload) return;
+                const actionType = btn.dataset.action || 'explain_math';
+                copilotPopover.classList.add('hidden');
+                const outEl = $('pdf-copilot-explanation');
+                if (outEl) {
+                    outEl.classList.remove('hidden');
+                    outEl.textContent = 'Analyzing selection...';
+                }
+                try {
+                    const res = await fetch('/api/pdf-explain-math', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({ ...copilotSelectionPayload, actionType }),
+                    });
+                    const data = await res.json();
+                    if (outEl) {
+                        outEl.innerHTML = `<div class="font-semibold text-primary">${(data.breakdown || '').replace(/\n/g, '<br/>')}</div><div class="italic mt-1">${data.analogy || ''}</div>`;
+                        renderMathInContainer(outEl);
+                    }
+                } catch {
+                    if (outEl) outEl.textContent = 'Failed to analyze selection.';
+                }
+            });
         });
     }
 
-    async function handlePdfFile(file) {
-        if (file.type !== 'application/pdf') {
-            alert('Please select a valid academic PDF document.');
+    if (pdfFileInput) {
+        pdfFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handlePdfFiles(e.target.files);
+        });
+    }
+
+    function renderLoadedDocumentsBar() {
+        const bar = $('loaded-docs-bar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        const palette = [
+            'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30',
+            'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+            'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
+            'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+        ];
+        (state.loadedDocuments || []).forEach((doc, idx) => {
+            const pill = document.createElement('span');
+            pill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${palette[idx % palette.length]}`;
+            const label = document.createElement('span');
+            label.textContent = doc.filename || `Document ${idx + 1}`;
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.textContent = '×';
+            removeBtn.className = 'hover:opacity-75 font-bold cursor-pointer';
+            removeBtn.title = `Remove ${doc.filename}`;
+            removeBtn.addEventListener('click', () => {
+                state.loadedDocuments = state.loadedDocuments.filter((d) => d.docId !== doc.docId);
+                state.pdfChunks = state.loadedDocuments.flatMap((d) => (d.chunks || []).map((c) => c.text));
+                state.formulas = state.loadedDocuments.flatMap((d) => d.formulas || []);
+                renderLoadedDocumentsBar();
+                renderFormulas();
+            });
+            pill.appendChild(label);
+            pill.appendChild(removeBtn);
+            bar.appendChild(pill);
+        });
+    }
+
+    async function handlePdfFiles(fileList) {
+        const pdfFiles = Array.from(fileList).filter((f) => f.type === 'application/pdf');
+        if (pdfFiles.length === 0) {
+            alert('Please select valid academic PDF document(s).');
             return;
         }
 
-        appendChat('System', `🔧 INGESTING FOLIO: "${file.name}"...`);
+        appendChat(
+            'System',
+            `🔧 INGESTING ${pdfFiles.length} FOLIO(S): ${pdfFiles.map((f) => `"${f.name}"`).join(', ')}...`,
+        );
 
         const formData = new FormData();
-        formData.append('pdf', file);
-
-        const headers = {};
+        pdfFiles.slice(0, 5).forEach((f) => formData.append('pdfs', f));
 
         try {
             const res = await fetch('/api/pdf-upload', {
                 method: 'POST',
-                headers: headers,
+                headers: {},
                 body: formData,
             });
 
@@ -1910,11 +2177,22 @@ document.addEventListener('DOMContentLoaded', () => {
             trackPdfUploaded();
             const data = await res.json();
 
-            // Store chunks in client-side state for chat RAG
-            state.pdfChunks = data.chunks || [];
-            state.formulas = data.formulas || [];
+            const newDocs = Array.isArray(data.documents) ? data.documents : [];
+            state.loadedDocuments = [...(state.loadedDocuments || []), ...newDocs];
+            state.pdfChunks =
+                state.loadedDocuments.length > 0
+                    ? state.loadedDocuments.flatMap((d) => (d.chunks || []).map((c) => c.text))
+                    : data.chunks || [];
+            state.formulas =
+                state.loadedDocuments.length > 0
+                    ? state.loadedDocuments.flatMap((d) => d.formulas || [])
+                    : data.formulas || [];
 
-            const combinedPdfText = (state.pdfChunks || []).map((c) => c.text || '').join(' ');
+            renderLoadedDocumentsBar();
+
+            const combinedPdfText = (state.pdfChunks || [])
+                .map((c) => (typeof c === 'string' ? c : c.text || ''))
+                .join(' ');
             const pdfMetrics = calculateReadingMetrics(combinedPdfText, {
                 formulaCount: state.formulas.length,
             });
@@ -1928,7 +2206,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             appendChat(
                 'AI',
-                `✅ SUCCESSFULLY INGESTED <strong>${file.name}</strong><br/>distilled ${data.chunkCount || 0} semantic blocks, ${state.formulas.length} mathematical equations.<br/><div class="mt-2 flex items-center gap-2">${pdfBadgeHtml}</div>You can now prompt the assistant about this document.`,
+                `✅ SUCCESSFULLY INGESTED <strong>${pdfFiles.map((f) => f.name).join(', ')}</strong><br/>distilled ${data.chunkCount || 0} semantic blocks, ${state.formulas.length} mathematical equations.<br/><div class="mt-2 flex items-center gap-2">${pdfBadgeHtml}</div>You can now prompt the assistant across all loaded documents.`,
             );
             renderFormulas();
         } catch (err) {
@@ -2023,6 +2301,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({
                     message: userMsg,
                     chunks: state.pdfChunks,
+                    documents: state.loadedDocuments || [],
                     searchResults: state.searchResults,
                 }),
             });

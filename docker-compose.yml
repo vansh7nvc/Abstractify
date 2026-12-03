@@ -1,0 +1,14 @@
+services:
+  abstractify:
+    build: .
+    ports:
+      - "8888:8888"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - UPSTASH_REDIS_REST_URL=${UPSTASH_REDIS_REST_URL:-}
+      - UPSTASH_REDIS_REST_TOKEN=${UPSTASH_REDIS_REST_TOKEN:-}
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
