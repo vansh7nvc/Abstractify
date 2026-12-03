@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { computePopoverPosition, detectCitationsInText } from '../js/pdf-copilot.js';
+import { describe, it, expect, vi } from 'vitest';
+import {
+    computePopoverPosition,
+    detectCitationsInText,
+    PDFVisualCopilot,
+} from '../js/pdf-copilot.js';
 
 describe('In-Document PDF Visual Copilot (Issue #39)', () => {
     it('computePopoverPosition places popover 10px above selection and handles edge collisions', () => {
@@ -27,5 +31,50 @@ describe('In-Document PDF Visual Copilot (Issue #39)', () => {
             { type: 'author-year', raw: '(Vaswani et al., 2017)', label: 'Vaswani et al., 2017' },
         ]);
         expect(detectCitationsInText('')).toEqual([]);
+    });
+
+    it('PDFVisualCopilot loads PDF, renders pages, and handles navigation & zoom', async () => {
+        document.body.innerHTML = `
+            <canvas id="c"></canvas>
+            <div id="tl"></div>
+            <span id="pi"></span>
+        `;
+        const canvas = document.getElementById('c');
+        canvas.getContext = vi.fn(() => ({ setTransform: vi.fn() }));
+        const textLayer = document.getElementById('tl');
+        const pageIndicator = document.getElementById('pi');
+
+        const pageMock = {
+            getViewport: vi.fn(({ scale }) => ({ width: 400 * scale, height: 600 * scale })),
+            render: vi.fn(() => ({ promise: Promise.resolve() })),
+            getTextContent: vi.fn(async () => ({
+                items: [{ str: 'Hello PDF', height: 12 }, { str: '   ' }],
+            })),
+        };
+        const pdfjsLib = {
+            getDocument: vi.fn(() => ({
+                promise: Promise.resolve({
+                    numPages: 2,
+                    getPage: vi.fn(async () => pageMock),
+                }),
+            })),
+        };
+
+        const copilot = new PDFVisualCopilot({ canvas, textLayer, pageIndicator });
+        expect(await copilot.loadFromFile(null, pdfjsLib)).toBe(false);
+
+        const fakeFile = { arrayBuffer: async () => new ArrayBuffer(8) };
+        expect(await copilot.loadFromFile(fakeFile, pdfjsLib)).toBe(true);
+        expect(pageIndicator.textContent).toBe('Page 1 / 2');
+        expect(copilot.currentPageText).toContain('Hello PDF');
+
+        await copilot.nextPage();
+        expect(pageIndicator.textContent).toBe('Page 2 / 2');
+        await copilot.prevPage();
+        expect(pageIndicator.textContent).toBe('Page 1 / 2');
+        await copilot.zoomIn();
+        expect(copilot.scale).toBe(1.45);
+        await copilot.zoomOut();
+        expect(copilot.scale).toBe(1.25);
     });
 });
