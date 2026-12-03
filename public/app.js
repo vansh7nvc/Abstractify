@@ -17,6 +17,7 @@ import { initHero3D } from './js/hero-3d.js';
 import { initTiltCards, initMagneticButtons } from './js/motion.js';
 import { createCitationVisualizer, synthesizeClientNetworkData } from './js/network-visualizer.js';
 import { verifyPaperOpenAccess } from './js/open-access.js';
+import { TTSManager } from './js/tts.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
@@ -791,6 +792,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="paper-card-actions flex items-center gap-2">
                         ${paper.downloadUrl && /^https?:\/\//i.test(paper.downloadUrl) ? `<a href="${paper.downloadUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="oa-pdf-badge px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded text-[11px] flex items-center gap-1 transition-colors" title="Open legal free PDF"><span class="material-symbols-outlined text-xs">picture_as_pdf</span><span>Read Free PDF</span></a>` : ''}
                         ${paper.doi ? `<a href="https://doi.org/${encodeURIComponent(paper.doi)}" target="_blank" rel="noopener" class="text-primary hover:underline flex items-center gap-0.5"><span>DOI</span><span class="material-symbols-outlined text-xs">open_in_new</span></a>` : ''}
+                        <button class="audio-briefing-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer flex items-center gap-1" title="Play Audio Briefing">
+                            <span class="material-symbols-outlined text-xs">podcasts</span><span>Audio</span>
+                        </button>
                         <button class="find-similar-btn px-2.5 py-1 bg-surface-muted hover:bg-primary-light text-primary border border-outline rounded text-[11px] transition-colors cursor-pointer flex items-center gap-1" title="Find Similar Papers">
                             <span class="material-symbols-outlined text-xs">manage_search</span><span>Find Similar</span>
                         </button>
@@ -821,6 +825,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendChat('System', `Publication #${idxStr} selected: "${paper.title}"`);
                 loadCitationContext(paper);
 
+                if (e.target.closest('.audio-briefing-btn')) {
+                    e.stopPropagation();
+                    startAudioBriefing({ type: 'paper', paper });
+                    return;
+                }
                 if (e.target.closest('.find-similar-btn')) {
                     e.stopPropagation();
                     openRecommendModal(paper);
@@ -836,6 +845,160 @@ document.addEventListener('DOMContentLoaded', () => {
             verifyPaperOpenAccess(paper, card, idx * 100);
         });
     }
+
+    // ══════════════════════════════════════════════════════
+    //  PODCAST AUDIO BRIEFING (Issue #12)
+    // ══════════════════════════════════════════════════════
+    let currentPodcastTurns = [];
+    const ttsManager = new TTSManager({
+        onTurnChange: (idx, turn) => {
+            const speakerEl = $('podcast-dock-speaker');
+            if (speakerEl) {
+                speakerEl.textContent = `Host ${turn.speaker} • Turn ${idx + 1}/${currentPodcastTurns.length}`;
+            }
+            document.querySelectorAll('#podcast-transcript-body .transcript-turn').forEach((el, i) => {
+                el.classList.toggle('ring-2', i === idx);
+                el.classList.toggle('ring-primary', i === idx);
+                if (i === idx) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        },
+        onStateChange: (nextState) => {
+            const wave = $('podcast-wave');
+            const playBtn = $('podcast-play-pause-btn');
+            if (wave) wave.classList.toggle('active', nextState === 'playing');
+            if (playBtn) {
+                playBtn.textContent =
+                    nextState === 'playing' ? 'Pause' : nextState === 'paused' ? 'Resume' : 'Play';
+            }
+        },
+        onComplete: () => {
+            const speakerEl = $('podcast-dock-speaker');
+            if (speakerEl) speakerEl.textContent = 'Briefing complete';
+        },
+    });
+
+    function populatePodcastVoices() {
+        const selA = $('podcast-voice-a');
+        const selB = $('podcast-voice-b');
+        if (!selA || !selB) return;
+        const voices = ttsManager.getVoices();
+        if (voices.length === 0) return;
+        const { voiceA, voiceB } = ttsManager.autoPairVoices();
+        [selA, selB].forEach((sel, idx) => {
+            sel.innerHTML = '';
+            voices.forEach((v) => {
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = v.name;
+                if ((idx === 0 && voiceA?.name === v.name) || (idx === 1 && voiceB?.name === v.name)) {
+                    opt.selected = true;
+                }
+                sel.appendChild(opt);
+            });
+        });
+    }
+
+    function renderPodcastTranscript(turns) {
+        const body = $('podcast-transcript-body');
+        if (!body) return;
+        body.innerHTML = '';
+        turns.forEach((t, idx) => {
+            const row = document.createElement('div');
+            row.className = 'transcript-turn p-3 rounded-lg border border-outline bg-surface-muted';
+            const label = document.createElement('span');
+            label.className = `font-mono text-[10px] font-bold uppercase mr-2 px-1.5 py-0.5 rounded ${t.speaker === 'A' ? 'bg-primary text-white' : 'bg-emerald-600 text-white'}`;
+            label.textContent = `Host ${t.speaker}`;
+            const text = document.createElement('span');
+            text.textContent = t.text;
+            row.appendChild(label);
+            row.appendChild(text);
+            row.addEventListener('click', () => ttsManager.play(turns, idx));
+            body.appendChild(row);
+        });
+    }
+
+    async function startAudioBriefing(payload) {
+        const dock = $('podcast-player-dock');
+        const titleEl = $('podcast-dock-title');
+        const speakerEl = $('podcast-dock-speaker');
+        if (dock) dock.classList.remove('hidden');
+        if (titleEl) {
+            titleEl.textContent =
+                payload.type === 'consensus'
+                    ? `Consensus: ${payload.query || 'Briefing'}`
+                    : payload.paper?.title || 'Paper Briefing';
+        }
+        if (speakerEl) speakerEl.textContent = 'Generating two-host script...';
+
+        try {
+            const res = await fetch('/api/podcast-script', {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            currentPodcastTurns = Array.isArray(data?.turns) ? data.turns : [];
+            if (currentPodcastTurns.length === 0) {
+                if (speakerEl) speakerEl.textContent = 'Script unavailable';
+                return;
+            }
+            populatePodcastVoices();
+            renderPodcastTranscript(currentPodcastTurns);
+            ttsManager.play(currentPodcastTurns, 0);
+        } catch {
+            if (speakerEl) speakerEl.textContent = 'Failed to generate script';
+        }
+    }
+
+    $('consensus-audio-briefing-btn')?.addEventListener('click', () => {
+        if (!state.consensusData) return;
+        startAudioBriefing({
+            type: 'consensus',
+            query: state.currentQuery,
+            consensus: state.consensusData,
+        });
+    });
+
+    $('podcast-play-pause-btn')?.addEventListener('click', () => {
+        if (ttsManager.state === 'playing') ttsManager.pause();
+        else if (ttsManager.state === 'paused') ttsManager.resume();
+        else if (currentPodcastTurns.length > 0) ttsManager.play(currentPodcastTurns, 0);
+    });
+
+    $('podcast-stop-btn')?.addEventListener('click', () => ttsManager.stop());
+
+    document.querySelectorAll('.podcast-speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const spd = Number(btn.dataset.speed || 1);
+            ttsManager.setSpeed(spd);
+            document.querySelectorAll('.podcast-speed-btn').forEach((b) => {
+                b.classList.toggle('bg-primary', b === btn);
+                b.classList.toggle('text-white', b === btn);
+            });
+        });
+    });
+
+    $('podcast-voice-a')?.addEventListener('change', (e) => {
+        ttsManager.setVoices(e.target.value, null);
+    });
+    $('podcast-voice-b')?.addEventListener('change', (e) => {
+        ttsManager.setVoices(null, e.target.value);
+    });
+
+    $('podcast-transcript-btn')?.addEventListener('click', () => {
+        const modal = $('podcast-transcript-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    });
+    $('close-podcast-transcript-btn')?.addEventListener('click', () => {
+        const modal = $('podcast-transcript-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    });
 
     // ══════════════════════════════════════════════════════
     //  CONSENSUS METER
