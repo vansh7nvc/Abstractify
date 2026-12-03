@@ -197,6 +197,16 @@ netlify dev
 # 5. Open http://localhost:8888
 ```
 
+### 🐳 Docker Self-Hosting
+
+Run a self-hosted local instance with a single command:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+# Open http://localhost:8888
+```
+
 ### Available Scripts
 
 | Command | Description |
