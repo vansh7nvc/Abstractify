@@ -2114,30 +2114,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (pdfFileInput) {
         pdfFileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                pdfCopilot.loadFromFile(e.target.files[0]);
-                handlePdfFile(e.target.files[0]);
-            }
+            if (e.target.files.length > 0) handlePdfFiles(e.target.files);
         });
     }
 
-    async function handlePdfFile(file) {
-        if (file.type !== 'application/pdf') {
-            alert('Please select a valid academic PDF document.');
+    function renderLoadedDocumentsBar() {
+        const bar = $('loaded-docs-bar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        const palette = [
+            'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30',
+            'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+            'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30',
+            'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+        ];
+        (state.loadedDocuments || []).forEach((doc, idx) => {
+            const pill = document.createElement('span');
+            pill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${palette[idx % palette.length]}`;
+            const label = document.createElement('span');
+            label.textContent = doc.filename || `Document ${idx + 1}`;
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.textContent = '×';
+            removeBtn.className = 'hover:opacity-75 font-bold cursor-pointer';
+            removeBtn.title = `Remove ${doc.filename}`;
+            removeBtn.addEventListener('click', () => {
+                state.loadedDocuments = state.loadedDocuments.filter((d) => d.docId !== doc.docId);
+                state.pdfChunks = state.loadedDocuments.flatMap((d) => (d.chunks || []).map((c) => c.text));
+                state.formulas = state.loadedDocuments.flatMap((d) => d.formulas || []);
+                renderLoadedDocumentsBar();
+                renderFormulas();
+            });
+            pill.appendChild(label);
+            pill.appendChild(removeBtn);
+            bar.appendChild(pill);
+        });
+    }
+
+    async function handlePdfFiles(fileList) {
+        const pdfFiles = Array.from(fileList).filter((f) => f.type === 'application/pdf');
+        if (pdfFiles.length === 0) {
+            alert('Please select valid academic PDF document(s).');
             return;
         }
 
-        appendChat('System', `🔧 INGESTING FOLIO: "${file.name}"...`);
+        appendChat(
+            'System',
+            `🔧 INGESTING ${pdfFiles.length} FOLIO(S): ${pdfFiles.map((f) => `"${f.name}"`).join(', ')}...`,
+        );
 
         const formData = new FormData();
-        formData.append('pdf', file);
-
-        const headers = {};
+        pdfFiles.slice(0, 5).forEach((f) => formData.append('pdfs', f));
 
         try {
             const res = await fetch('/api/pdf-upload', {
                 method: 'POST',
-                headers: headers,
+                headers: {},
                 body: formData,
             });
 
@@ -2145,11 +2177,22 @@ document.addEventListener('DOMContentLoaded', () => {
             trackPdfUploaded();
             const data = await res.json();
 
-            // Store chunks in client-side state for chat RAG
-            state.pdfChunks = data.chunks || [];
-            state.formulas = data.formulas || [];
+            const newDocs = Array.isArray(data.documents) ? data.documents : [];
+            state.loadedDocuments = [...(state.loadedDocuments || []), ...newDocs];
+            state.pdfChunks =
+                state.loadedDocuments.length > 0
+                    ? state.loadedDocuments.flatMap((d) => (d.chunks || []).map((c) => c.text))
+                    : data.chunks || [];
+            state.formulas =
+                state.loadedDocuments.length > 0
+                    ? state.loadedDocuments.flatMap((d) => d.formulas || [])
+                    : data.formulas || [];
 
-            const combinedPdfText = (state.pdfChunks || []).map((c) => c.text || '').join(' ');
+            renderLoadedDocumentsBar();
+
+            const combinedPdfText = (state.pdfChunks || [])
+                .map((c) => (typeof c === 'string' ? c : c.text || ''))
+                .join(' ');
             const pdfMetrics = calculateReadingMetrics(combinedPdfText, {
                 formulaCount: state.formulas.length,
             });
@@ -2163,7 +2206,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             appendChat(
                 'AI',
-                `✅ SUCCESSFULLY INGESTED <strong>${file.name}</strong><br/>distilled ${data.chunkCount || 0} semantic blocks, ${state.formulas.length} mathematical equations.<br/><div class="mt-2 flex items-center gap-2">${pdfBadgeHtml}</div>You can now prompt the assistant about this document.`,
+                `✅ SUCCESSFULLY INGESTED <strong>${pdfFiles.map((f) => f.name).join(', ')}</strong><br/>distilled ${data.chunkCount || 0} semantic blocks, ${state.formulas.length} mathematical equations.<br/><div class="mt-2 flex items-center gap-2">${pdfBadgeHtml}</div>You can now prompt the assistant across all loaded documents.`,
             );
             renderFormulas();
         } catch (err) {
@@ -2258,6 +2301,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({
                     message: userMsg,
                     chunks: state.pdfChunks,
+                    documents: state.loadedDocuments || [],
                     searchResults: state.searchResults,
                 }),
             });
