@@ -241,7 +241,7 @@
                     <span class="material-symbols-outlined text-base">upload_file</span>
                     <span class="hidden md:inline">Upload Folio</span>
                 </button>
-                <input type="file" id="pdf-file-input" accept="application/pdf" class="hidden">
+                <input type="file" id="pdf-file-input" accept="application/pdf" multiple class="hidden">
                 
                 <button id="shortcuts-btn" class="secondary-btn text-xs py-2 px-3" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
                     <span class="material-symbols-outlined text-base">keyboard</span>
@@ -626,6 +626,7 @@
                 <div>
                     <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">AI Research Companion</span>
                     <h2 class="serif-heading text-2xl font-bold text-on-surface">Assistant & Folio Copilot</h2>
+                    <div id="loaded-docs-bar" class="flex flex-wrap items-center gap-2 mt-2"></div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">

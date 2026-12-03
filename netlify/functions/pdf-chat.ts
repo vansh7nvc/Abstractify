@@ -8,9 +8,23 @@ import {
     checkPasscode,
 } from './_utils.js';
 
+interface TaggedChunkInput {
+    docId?: string;
+    filename?: string;
+    paperTitle?: string;
+    pageNumber?: number;
+    text?: string;
+}
+
 interface ChatRequest {
     message: string;
-    chunks?: string[];
+    chunks?: Array<string | TaggedChunkInput>;
+    documents?: Array<{
+        docId?: string;
+        filename?: string;
+        paperTitle?: string;
+        chunks?: TaggedChunkInput[];
+    }>;
     searchResults?: Paper[];
 }
 
@@ -31,7 +45,36 @@ export default async (req: Request, context: Context) => {
 
     try {
         const body = (await req.json()) as ChatRequest;
-        const { message, chunks = [], searchResults = [] } = body;
+        const { message, chunks = [], documents = [], searchResults = [] } = body;
+
+        const normalizedChunks = [
+            ...documents.flatMap((doc) =>
+                (doc.chunks || []).map((c) => ({
+                    docId: c.docId || doc.docId || 'doc_1',
+                    filename: c.filename || doc.filename || 'Uploaded.pdf',
+                    paperTitle: c.paperTitle || doc.paperTitle || 'Uploaded Document',
+                    pageNumber: c.pageNumber || 1,
+                    text: c.text || '',
+                })),
+            ),
+            ...chunks.map((c) =>
+                typeof c === 'string'
+                    ? {
+                          docId: 'doc_1',
+                          filename: 'Uploaded.pdf',
+                          paperTitle: 'Uploaded Document',
+                          pageNumber: 1,
+                          text: c,
+                      }
+                    : {
+                          docId: c.docId || 'doc_1',
+                          filename: c.filename || 'Uploaded.pdf',
+                          paperTitle: c.paperTitle || 'Uploaded Document',
+                          pageNumber: c.pageNumber || 1,
+                          text: c.text || '',
+                      },
+            ),
+        ].filter((c) => c.text.length > 0);
 
         if (!message) {
             return new Response(JSON.stringify({ message: 'Message is required' }), {
@@ -110,17 +153,17 @@ Respond ONLY with a JSON object. Do not include markdown codeblocks. The schema 
                 const toolQuery = agentDecision.tool_query || message;
                 logs.push(`Invoking tool retrieve_context("${toolQuery}")`);
 
-                // Run similarity search on chunks
-                let matchedChunks: string[] = [];
+                // Run similarity search on normalized multi-document chunks
+                let matchedChunks = normalizedChunks.slice(0, 0);
 
-                if (chunks.length > 0) {
+                if (normalizedChunks.length > 0) {
                     try {
                         const queryEmbedding = await callGeminiEmbedding(toolQuery, geminiKey);
                         const scoredChunks = await Promise.all(
-                            chunks.map(async (chunk) => {
+                            normalizedChunks.map(async (chunk) => {
                                 try {
                                     const chunkEmbedding = await callGeminiEmbedding(
-                                        chunk.substring(0, 400),
+                                        chunk.text.substring(0, 400),
                                         geminiKey,
                                     );
                                     const score = cosineSimilarity(queryEmbedding, chunkEmbedding);
@@ -131,13 +174,13 @@ Respond ONLY with a JSON object. Do not include markdown codeblocks. The schema 
                             }),
                         );
                         scoredChunks.sort((a, b) => b.score - a.score);
-                        matchedChunks = scoredChunks.slice(0, 3).map((sc) => sc.chunk);
+                        matchedChunks = scoredChunks.slice(0, 5).map((sc) => sc.chunk);
                     } catch (e) {
                         // Fallback keyword search
                         const keywords = toolQuery.toLowerCase().split(' ');
-                        matchedChunks = chunks
+                        matchedChunks = normalizedChunks
                             .map((chunk) => {
-                                const lower = chunk.toLowerCase();
+                                const lower = chunk.text.toLowerCase();
                                 let score = 0;
                                 keywords.forEach((kw) => {
                                     if (lower.includes(kw)) score++;
@@ -146,13 +189,13 @@ Respond ONLY with a JSON object. Do not include markdown codeblocks. The schema 
                             })
                             .filter((sc) => sc.score > 0)
                             .sort((a, b) => b.score - a.score)
-                            .slice(0, 3)
+                            .slice(0, 5)
                             .map((sc) => sc.chunk);
                     }
                 }
 
-                logs.push(`Found ${matchedChunks.length} relevant chunks in uploaded PDF.`);
-                conversationHistory += `\nAction: retrieve_context("${toolQuery}")\nResult: PDF segments found:\n${matchedChunks.map((c, i) => `[Segment ${i + 1}]: ${c}`).join('\n')}\n`;
+                logs.push(`Found ${matchedChunks.length} relevant chunks across uploaded PDFs.`);
+                conversationHistory += `\nAction: retrieve_context("${toolQuery}")\nResult: Multi-document PDF segments found (cite source filenames & pages in your answer):\n${matchedChunks.map((c) => `[Source: ${c.filename} - Page ${c.pageNumber}]\n"${c.text}"`).join('\n\n')}\n`;
             } else if (agentDecision.tool === 'analyze_search_results') {
                 logs.push('Invoking tool analyze_search_results()');
 
