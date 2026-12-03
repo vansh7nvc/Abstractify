@@ -1,6 +1,9 @@
+import { createHash } from 'node:crypto';
 import { Context } from '@netlify/functions';
 import pdf from 'pdf-parse';
 import { checkPasscode } from './_utils.js';
+import { cacheSet } from './shared/redis.js';
+import { isR2Configured, uploadArtifact, getDownloadUrl } from './shared/storage.js';
 
 interface FormulaItem {
     equation: string;
@@ -39,6 +42,34 @@ export default async (req: Request, context: Context) => {
 
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
+
+        // Optional Cloudflare R2 persistence (Issue #34)
+        let artifactKey: string | undefined;
+        let downloadUrl: string | undefined;
+        if (isR2Configured()) {
+            try {
+                const rawSessionId =
+                    String(formData.get('sessionId') || 'default')
+                        .replace(/[^a-zA-Z0-9_-]/g, '')
+                        .slice(0, 64) || 'default';
+                const fileHash = createHash('sha256').update(buffer).digest('hex').slice(0, 16);
+                const r2Key = `papers/${rawSessionId}/${fileHash}.pdf`;
+                artifactKey = await uploadArtifact(r2Key, buffer, 'application/pdf');
+                downloadUrl = await getDownloadUrl(artifactKey, 3600);
+                Promise.resolve(
+                    cacheSet(
+                        `pdf:session:${rawSessionId}:${fileHash}`,
+                        { artifactKey, downloadUrl },
+                        86400,
+                    ),
+                ).catch(() => {});
+            } catch (r2Err) {
+                console.warn(
+                    '[pdf-upload] R2 persistence failed, continuing with in-memory parse:',
+                    r2Err,
+                );
+            }
+        }
 
         // Parse PDF text
         const pdfData = await pdf(buffer);
@@ -112,6 +143,7 @@ export default async (req: Request, context: Context) => {
                 chunkCount: chunks.length,
                 chunks: chunks.slice(0, 150), // cap to 150 chunks for memory safety
                 formulas: formulas.slice(0, 15), // top 15 formulas
+                ...(artifactKey ? { artifactKey, downloadUrl } : {}),
             }),
             {
                 headers: {
