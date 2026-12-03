@@ -1,9 +1,6 @@
-import { createHash } from 'node:crypto';
 import { Context } from '@netlify/functions';
 import pdf from 'pdf-parse';
 import { checkPasscode } from './_utils.js';
-import { cacheSet } from './shared/redis.js';
-import { isR2Configured, uploadArtifact, getDownloadUrl } from './shared/storage.js';
 
 interface FormulaItem {
     equation: string;
