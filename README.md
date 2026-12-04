@@ -26,8 +26,8 @@ AbstractiFy is an open-source academic search and synthesis platform that transf
 Key points:
 
 - Free and MIT-licensed: built to remain accessible to the research community.
-- Hybrid ingestion: leverages Semantic Scholar and OpenAlex for broad coverage with local semantic re-ranking.
-- Interactive analysis: consensus meter, study comparison matrix, citation graphs, and in-document assistants speed up literature triage and synthesis.
+- Multi-source academic ingestion: queries **12 scholarly & preprint databases** (Semantic Scholar, OpenAlex, arXiv, PubMed, Europe PMC, bioRxiv, CORE, Crossref, NASA ADS, DBLP, DOAJ, and Unpaywall) with cross-source deduplication and local semantic re-ranking.
+- Interactive analysis: consensus meter, study comparison matrix, citation network graphs, research geography map, trend timeline, audio podcast briefs, and an in-document PDF visual copilot speed up literature triage and synthesis.
 
 ---
 
@@ -61,23 +61,26 @@ Key points:
 
 ## ✨ Features
 
-### 🔍 Hybrid Semantic Search & Global Ingestion
-Dynamically queries **Semantic Scholar** and **OpenAlex** APIs across 200M+ publications. Performs real-time L2-normalized vector similarity re-ranking using local text embeddings from Google Gemi[...]
+### 🔍 Multi-Source Semantic Search & Deduplication
+Dynamically queries **12 academic & preprint APIs** — **Semantic Scholar**, **OpenAlex**, **arXiv**, **PubMed**, **Europe PMC**, **bioRxiv**, **CORE**, **Crossref**, **NASA ADS**, **DBLP**, **DOAJ**, and **Unpaywall**. Cross-source deduplication, hybrid relevance ranking, and L2-normalized vector similarity re-ranking deliver unified, high-signal results.
 
-### 📊 The Consensus Meter
-Classifies findings from the top relevant papers on a query assertion (e.g., *"Does physical exercise decrease beta-amyloid accumulation?"*). Visualises support vs. contradiction balances with a c[...]
+### 📊 The Consensus Meter & Retraction Checks
+Classifies findings from the top relevant papers on a query assertion (e.g., *"Does physical exercise decrease beta-amyloid accumulation?"*), visualising support vs. contradiction balances alongside automated DOI verification and Crossref retraction status checks.
 
-### 🧮 Study Comparison Matrix
-Auto-extracts design parameters, core methodologies, primary outcomes, and limitations using structured JSON generation (Gemini schema parsing). Renders findings in an interactive spreadsheet form[...]
+### 🧮 Study Comparison Matrix & Multi-Format Export
+Auto-extracts design parameters, core methodologies, primary outcomes, and limitations using structured JSON generation (Gemini schema parsing). Renders findings in an interactive table with one-click export to **Markdown**, **CSV**, **BibTeX**, **Obsidian**, and **PNG** screenshots.
 
-### 🕸️ Interactive Citation Network Graph
-Visualises reference and citation lineages up to 2 degrees of depth using **vis-network**. Physics-stabilised, draggable HTML/JS network representations that colour-code papers by publication year[...]
+### 🕸️ Interactive Citation Network, Geography Map & Trend Timeline
+Visualises reference and citation lineages up to 2 degrees of depth using **vis-network**, plots global institutional research output on an interactive **Leaflet** map, and tracks publication velocity over time.
 
-### 💬 Reading Assistant & Equation Explainer
-Upload academic PDFs, perform local chunking and index mapping. A regex-based parser identifies LaTeX math equations (`$`/`$$`) and runs a structured breakdown to explain variables and mathematica[...]
+### 💬 In-Document PDF Visual Copilot & Equation Explainer
+Upload academic PDFs for coordinate-mapped visual reading, local chunking, and RAG-based Q&A. A LaTeX parser identifies math equations (`$`/`$$`) and runs a structured breakdown of variables and mathematical intuition.
 
-### 🔗 Smart Citation Context
-Analyses how a paper is cited by others — classifying citation intent (supports, contradicts, extends, methodological) and extracting surrounding context for deeper understanding.
+### 🎙️ Research Podcast Script & TTS Audio Briefs
+Generates structured two-host audio overview scripts from synthesized papers (`podcast-script.ts`) paired with browser text-to-speech playback (`tts.js`) and estimated reading-time indicators.
+
+### 🔗 Smart Citation Context & Open-Access Resolution
+Analyses how a paper is cited by others — classifying citation intent (supports, contradicts, extends, methodological) — while resolving legal open-access PDF links via **Unpaywall** and surfacing **Altmetric** attention badges.
 
 ### 🤖 Multi-Agent Research Orchestration
 Coordinates dedicated search, evidence analysis, methodology review, memory, and academic writing agents behind `POST /api/agent/multi-query`. Independent specialists can run in staged parallel phases, while sequential mode is available for deterministic workflows. Clients can request JSON results or `text/event-stream` lifecycle events for live agent visualizers.
@@ -92,21 +95,26 @@ Coordinates dedicated search, evidence analysis, methodology review, memory, and
 
 ```mermaid
 graph TD
-    User["User Browser"] -->|Search / Upload| FE["Frontend (Vanilla JS + CSS)"]
-    FE -->|API Requests| BF["Netlify Serverless Functions (TypeScript)"]
+    User["User Browser"] -->|Search / Upload / Visual Copilot| FE["Frontend (Vanilla JS Modules + CSS)"]
+    FE -->|API Requests / SSE| BF["Netlify Serverless Functions (TypeScript)"]
 
-    subgraph External_APIs["External APIs"]
-        SS["Semantic Scholar API"]
-        OA["OpenAlex API"]
+    subgraph External_APIs["External APIs & Data Sources"]
+        SCHOLAR["12 Scholarly APIs (Semantic Scholar, OpenAlex, arXiv, PubMed, Crossref, etc.)"]
         GEM["Google Gemini API"]
     end
 
-    BF --> SS
-    BF --> OA
+    subgraph Cloud_Infra["Optional Cloud Infrastructure"]
+        UPSTASH["Upstash (Redis Cache, Vector, QStash Queue)"]
+        R2["Cloudflare R2 (PDF & Artifact Storage)"]
+    end
+
+    BF --> SCHOLAR
     BF --> GEM
+    BF -.-> UPSTASH
+    BF -.-> R2
 
     FE -->|Vector Embeddings| EMBED["In-Memory Vector Search Index"]
-    FE -->|Graph Rendering| VIS["vis-network Interactive Graph"]
+    FE -->|Graph / Map / Math| VIS["vis-network + Leaflet + KaTeX + PDF.js"]
 ```
 
 ---
@@ -117,22 +125,40 @@ graph TD
 Abstractify/
 ├── public/                             # Frontend (served as static files)
 │   ├── index.html                      # Landing page + workspace UI
-│   ├── app.js                          # Client-side controller (~34KB)
+│   ├── app.js                          # Client-side controller
 │   ├── styles.css                      # Custom styling
+│   ├── js/                             # Modular frontend features
+│   │   ├── pdf-copilot.js              # In-document PDF visual reader
+│   │   ├── network-visualizer.js       # vis-network citation graph
+│   │   ├── research-map.js             # Leaflet research geography map
+│   │   ├── trend-timeline.js           # Publication trend timeline
+│   │   ├── export.js                   # Markdown, CSV, BibTeX & Obsidian export
+│   │   ├── tts.js                      # Audio brief & TTS playback
+│   │   ├── sessions.js                 # Saved research session manager
+│   │   └── ...                         # altmetric, katex-helper, open-access, theme, shortcuts
 │   └── screenshots/                    # App screenshots
 │
 ├── netlify/functions/                  # Serverless API layer (TypeScript)
 │   ├── _utils.ts                       # Shared: API keys, Gemini client, types
 │   ├── agent/                          # Typed specialist agents + executive orchestrator
+│   ├── search/                         # Deduplicator, hybrid ranker & 10+ source adapters
+│   ├── shared/                         # Upstash Redis, Vector, QStash & Cloudflare R2 helpers
 │   ├── multi-query.ts                  # Multi-agent JSON and SSE endpoint
-│   ├── search.ts                       # Hybrid semantic search + re-ranking
+│   ├── search.ts                       # Multi-source semantic search + re-ranking
 │   ├── consensus.ts                    # Consensus Meter classification
 │   ├── compare.ts                      # Study Comparison Matrix extraction
-│   ├── citation-context.ts            # Smart citation intent analysis
-│   ├── network-graph.ts               # Citation network builder
+│   ├── citation-context.ts             # Smart citation intent analysis
+│   ├── network-graph.ts                # Citation network builder
+│   ├── doi-check.ts                    # DOI metadata resolution
+│   ├── retraction-check.ts             # Retraction status verification
+│   ├── oa-resolver.ts                  # Open-access PDF link resolver
+│   ├── recommend.ts                    # Paper recommendations
+│   ├── podcast-script.ts               # Audio overview script generator
+│   ├── sessions.ts                     # Session persistence API
+│   ├── tasks-worker.ts                 # Async QStash background worker
 │   ├── pdf-upload.ts                   # PDF chunking handler
 │   ├── pdf-chat.ts                     # In-document vector chat (RAG)
-│   └── pdf-explain-math.ts            # LaTeX equation explainer
+│   └── pdf-explain-math.ts             # LaTeX equation explainer
 │
 ├── research/                           # AbstractiFy Research Intelligence Notebook
 │   └── AbstractiFy_Research_Intelligence_System.ipynb
@@ -144,14 +170,17 @@ Abstractify/
 │   │   ├── documentation.yml           # Documentation improvement form
 │   │   └── config.yml                  # Issue chooser settings
 │   ├── workflows/                      # GitHub Actions CI/CD
-│   │   ├── ci.yml                      # Lint + Typecheck + Format pipeline
-│   │   ├── stale.yml                   # Auto-close stale issues/PRs
-│   │   └── release-drafter.yml         # Automated release notes
+│   │   ├── ci.yml                      # Typecheck + Lint + Format + Vitest Coverage
+│   │   ├── codeql.yml                  # CodeQL SAST security scan
+│   │   ├── gitleaks.yml                # Secret scanning
+│   │   ├── security-audit.yml          # npm audit dependency check
+│   │   ├── release-drafter.yml         # Automated release notes
+│   │   ├── dependabot-auto-merge.yml   # Dependabot automation
+│   │   └── stale.yml                   # Stale issue/PR management
 │   ├── PULL_REQUEST_TEMPLATE.md        # PR checklist template
 │   ├── CODEOWNERS                      # Code review ownership
 │   ├── FUNDING.yml                     # GitHub Sponsors config
-│   ├── dependabot.yml                  # Dependency update automation
-│   │   └── release-drafter.yml         # Release drafter categories
+│   └── dependabot.yml                  # Dependency update automation
 │
 ├── .eslintrc.json                      # ESLint config
 ├── .prettierrc                         # Prettier config
@@ -173,7 +202,7 @@ Abstractify/
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18+
+- [Node.js](https://nodejs.org/) v22+ (`>=22.23.4` per `package.json`)
 - [Netlify CLI](https://docs.netlify.com/cli/get-started/) (`npm install -g netlify-cli`)
 - A [Google Gemini API key](https://aistudio.google.com/app/apikey)
 
@@ -212,12 +241,16 @@ docker compose up -d --build
 | Command | Description |
 |---|---|
 | `npm run dev` | Start local Netlify dev server |
-| `npm run validate` | Run typecheck + lint + format checks in one command |
+| `npm test` | Run Vitest unit & integration test suite |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run test:coverage` | Run Vitest with V8 coverage thresholds |
+| `npm run validate` | Run typecheck + lint + format:check + tests in one command |
 | `npm run lint` | Run ESLint on serverless functions |
 | `npm run lint:fix` | Auto-fix ESLint issues |
 | `npm run format` | Format code with Prettier |
 | `npm run format:check` | Check formatting without writing |
 | `npm run typecheck` | TypeScript type checking |
+| `npm run sync-wiki` | Sync documentation with GitHub Wiki |
 
 ---
 
@@ -237,6 +270,8 @@ netlify deploy --prod
 ## 🛡️ Security
 
 - **Security headers** enforced via `netlify.toml` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)
+- **Subresource Integrity (SRI)** enforced on third-party CDN scripts (`pdf.js`, `three.js`)
+- **Automated security scanning** via **CodeQL**, **Gitleaks**, and **npm Security Audit** on every pull request
 - **No client-side API key exposure** in Secure Background Mode
 - **BYOK keys** are sent via headers, never persisted server-side
 - For vulnerability reports, see our [Security Policy](SECURITY.md)
