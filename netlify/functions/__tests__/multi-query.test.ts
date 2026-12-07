@@ -2,13 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Context } from '@netlify/functions';
 import multiQueryHandler from '../multi-query.js';
 
-const { callGeminiMock } = vi.hoisted(() => ({ callGeminiMock: vi.fn() }));
+const { callGeminiMock, checkPasscodeMock } = vi.hoisted(() => ({
+    callGeminiMock: vi.fn(),
+    checkPasscodeMock: vi.fn<() => Response | null>(() => null),
+}));
 
 vi.mock('../_utils.js', async (importOriginal) => {
     const original = await importOriginal<typeof import('../_utils.js')>();
     return {
         ...original,
         callGemini: callGeminiMock,
+        checkPasscode: checkPasscodeMock,
     };
 });
 
@@ -17,6 +21,7 @@ describe('multi-query endpoint', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        checkPasscodeMock.mockReturnValue(null);
         callGeminiMock.mockImplementation(async (prompt: string) =>
             prompt.includes('executive research supervisor')
                 ? 'final synthesis'
@@ -163,5 +168,46 @@ describe('multi-query endpoint', () => {
         await reader.cancel();
         rejectGeneration!(new Error('generation stopped'));
         await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    it('exposes full CORS headers on OPTIONS preflight including x-app-passcode and x-groq-key', async () => {
+        const res = await multiQueryHandler(
+            new Request('http://localhost/api/agent/multi-query', { method: 'OPTIONS' }),
+            context,
+        );
+        expect(res.status).toBe(200);
+        expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+        expect(res.headers.get('Access-Control-Allow-Methods')).toBe('POST, OPTIONS');
+        const allowHeaders = res.headers.get('Access-Control-Allow-Headers') || '';
+        expect(allowHeaders).toContain('Content-Type');
+        expect(allowHeaders).toContain('Authorization');
+        expect(allowHeaders).toContain('x-gemini-key');
+        expect(allowHeaders).toContain('x-groq-key');
+        expect(allowHeaders).toContain('x-app-passcode');
+    });
+
+    it('preserves status and body while merging corsHeaders when checkPasscode rejects', async () => {
+        checkPasscodeMock.mockReturnValueOnce(
+            new Response(JSON.stringify({ error: 'Invalid workspace passcode' }), {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' },
+            }),
+        );
+
+        const res = await multiQueryHandler(
+            new Request('http://localhost/api/agent/multi-query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-gemini-key': 'key' },
+                body: JSON.stringify({ query: 'blocked query' }),
+            }),
+            context,
+        );
+
+        expect(res.status).toBe(401);
+        expect(await res.json()).toEqual({ error: 'Invalid workspace passcode' });
+        expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+        expect(res.headers.get('Access-Control-Allow-Methods')).toBe('POST, OPTIONS');
+        expect(res.headers.get('Access-Control-Allow-Headers')).toContain('x-app-passcode');
+        expect(callGeminiMock).not.toHaveBeenCalled();
     });
 });

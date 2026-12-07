@@ -99,7 +99,7 @@ export function handleGlobalKeyDown(event, actions = {}) {
         return;
     }
 
-    // ─── 3. Alt+1, Alt+2, Alt+3: Switch Workspace Views ───
+    // ─── 3. Alt+1 .. Alt+5: Switch Workspace Views ───
     if (event.altKey && !event.ctrlKey && !event.metaKey) {
         if (event.key === '1') {
             event.preventDefault();
@@ -114,6 +114,16 @@ export function handleGlobalKeyDown(event, actions = {}) {
         if (event.key === '3') {
             event.preventDefault();
             if (typeof actions.onSwitchTab === 'function') actions.onSwitchTab('tab-graph');
+            return;
+        }
+        if (event.key === '4') {
+            event.preventDefault();
+            if (typeof actions.onSwitchTab === 'function') actions.onSwitchTab('tab-literature');
+            return;
+        }
+        if (event.key === '5') {
+            event.preventDefault();
+            if (typeof actions.onSwitchTab === 'function') actions.onSwitchTab('tab-copilot');
             return;
         }
     }

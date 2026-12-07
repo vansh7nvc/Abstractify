@@ -132,7 +132,7 @@ describe('public/js/shortcuts.js - Keyboard Shortcuts & Accessibility System', (
             expect(onCloseModals).toHaveBeenCalledWith(1);
         });
 
-        it('triggers view switching on Alt+1, Alt+2, Alt+3', () => {
+        it('triggers view switching on Alt+1..Alt+5', () => {
             const onSwitchTab = vi.fn();
 
             handleGlobalKeyDown(new KeyboardEvent('keydown', { key: '1', altKey: true }), { onSwitchTab });
@@ -143,6 +143,12 @@ describe('public/js/shortcuts.js - Keyboard Shortcuts & Accessibility System', (
 
             handleGlobalKeyDown(new KeyboardEvent('keydown', { key: '3', altKey: true }), { onSwitchTab });
             expect(onSwitchTab).toHaveBeenCalledWith('tab-graph');
+
+            handleGlobalKeyDown(new KeyboardEvent('keydown', { key: '4', altKey: true }), { onSwitchTab });
+            expect(onSwitchTab).toHaveBeenCalledWith('tab-literature');
+
+            handleGlobalKeyDown(new KeyboardEvent('keydown', { key: '5', altKey: true }), { onSwitchTab });
+            expect(onSwitchTab).toHaveBeenCalledWith('tab-copilot');
         });
 
         it('triggers onFocusSearch on "/" when not actively typing', () => {

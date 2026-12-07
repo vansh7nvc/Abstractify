@@ -134,3 +134,97 @@ export function initMagneticButtons(selector = '.oxford-btn') {
         });
     };
 }
+
+/**
+ * Checks whether the user prefers reduced motion.
+ * @returns {boolean}
+ */
+export function prefersReducedMotion() {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+        return false;
+    }
+    try {
+        return Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Animates a panel/pane entrance using Web Animations API with reduced-motion and jsdom fallbacks.
+ * @param {HTMLElement|null} el
+ * @param {Object} [options]
+ * @param {number} [options.duration=220]
+ * @param {number} [options.translateY=8]
+ * @param {string} [options.easing='cubic-bezier(0.16, 1, 0.3, 1)']
+ * @returns {Animation|null}
+ */
+export function animatePanelEnter(el, options = {}) {
+    if (!el || prefersReducedMotion() || typeof el.animate !== 'function') {
+        return null;
+    }
+    const duration = Number.isFinite(options.duration) ? options.duration : 220;
+    const translateY = Number.isFinite(options.translateY) ? options.translateY : 8;
+    const easing = options.easing || 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+    try {
+        return el.animate(
+            [
+                { opacity: 0, transform: `translateY(${translateY}px)` },
+                { opacity: 1, transform: 'translateY(0)' },
+            ],
+            { duration, easing, fill: 'both' },
+        );
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Animates a collection of elements with a subtle staggered entrance.
+ * @param {NodeList|Array<HTMLElement>|string} elements
+ * @param {Object} [options]
+ * @param {number} [options.staggerMs=35]
+ * @param {number} [options.maxDelayMs=280]
+ * @param {number} [options.duration=220]
+ * @returns {Array<Animation>}
+ */
+export function animateStagger(elements, options = {}) {
+    if (prefersReducedMotion()) return [];
+    let nodes = [];
+    if (typeof elements === 'string') {
+        if (typeof document === 'undefined') return [];
+        nodes = Array.from(document.querySelectorAll(elements));
+    } else if (elements && typeof elements[Symbol.iterator] === 'function') {
+        nodes = Array.from(elements);
+    }
+
+    const staggerMs = Number.isFinite(options.staggerMs) ? options.staggerMs : 35;
+    const maxDelayMs = Number.isFinite(options.maxDelayMs) ? options.maxDelayMs : 280;
+    const duration = Number.isFinite(options.duration) ? options.duration : 220;
+    const animations = [];
+
+    nodes.forEach((el, idx) => {
+        if (!el || typeof el.animate !== 'function') return;
+        const delay = Math.min(idx * staggerMs, maxDelayMs);
+        try {
+            const anim = el.animate(
+                [
+                    { opacity: 0, transform: 'translateY(6px)' },
+                    { opacity: 1, transform: 'translateY(0)' },
+                ],
+                {
+                    duration,
+                    delay,
+                    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    fill: 'backwards',
+                },
+            );
+            if (anim) animations.push(anim);
+        } catch {
+            // Ignore jsdom / unsupported animation errors
+        }
+    });
+
+    return animations;
+}

@@ -21,15 +21,16 @@
                 theme: {
                     extend: {
                         "colors": {
-                            "primary": "#002147", /* Oxford Navy */
-                            "primary-hover": "#00152e",
-                            "primary-light": "#eef4fb",
-                            "background": "#FDFAF6", /* Ivory */
-                            "surface": "#FFFFFF",
-                            "surface-muted": "#F8F5EF",
-                            "on-surface": "#14171A", /* Charcoal Ink */
-                            "outline": "#E2DDD5", /* Rule Color */
-                            "secondary": "#4B5563"
+                            "primary": "rgb(var(--brand-primary-rgb) / <alpha-value>)",
+                            "primary-hover": "rgb(var(--brand-primary-hover-rgb) / <alpha-value>)",
+                            "primary-light": "rgb(var(--brand-primary-light-rgb) / <alpha-value>)",
+                            "accent": "rgb(var(--accent-rgb) / <alpha-value>)",
+                            "background": "rgb(var(--background-rgb) / <alpha-value>)",
+                            "surface": "rgb(var(--surface-rgb) / <alpha-value>)",
+                            "surface-muted": "rgb(var(--surface-muted-rgb) / <alpha-value>)",
+                            "on-surface": "rgb(var(--on-surface-rgb) / <alpha-value>)",
+                            "outline": "rgb(var(--outline-rgb) / <alpha-value>)",
+                            "secondary": "rgb(var(--secondary-rgb) / <alpha-value>)"
                         },
                         "fontFamily": {
                             "sans": ["'Plus Jakarta Sans'", "sans-serif"],
@@ -79,44 +80,45 @@
         <canvas id="hero-3d-canvas" class="fixed inset-0 pointer-events-none z-0 transition-opacity duration-1000"></canvas>
         <div class="hero-aurora-glow fixed inset-0 pointer-events-none z-0" aria-hidden="true"></div>
         <!-- Global Top Nav -->
-        <header class="fixed top-0 w-full h-20 z-50 flex justify-between items-center px-8 md:px-12 bg-background/90 backdrop-blur-md border-b editorial-rule">
-            <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-primary text-2xl">school</span>
-                <span class="cursive-logo text-2xl font-bold text-primary tracking-tight">AbstractiFy</span>
+        <header class="fixed top-0 w-full h-20 z-50 flex justify-between items-center px-4 sm:px-8 md:px-12 bg-background/90 backdrop-blur-md border-b editorial-rule">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="material-symbols-outlined text-accent text-2xl">school</span>
+                <span class="cursive-logo text-xl sm:text-2xl font-bold text-accent tracking-tight">AbstractiFy</span>
             </div>
-            <nav class="hidden md:flex items-center gap-8 font-mono text-[11px] uppercase tracking-[0.2em] text-secondary">
-                <a class="text-primary font-semibold border-b-2 border-primary pb-1" href="#">Journal</a>
-                <a class="hover:text-primary transition-colors" href="#methodology">Methodology</a>
-                <a class="hover:text-primary transition-colors" href="#features">Features</a>
+            <nav class="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-[0.2em] text-secondary">
+                <a class="text-accent font-semibold border-b-2 border-accent pb-1" href="#hero-section">Journal</a>
+                <a class="hover:text-accent transition-colors" href="#methodology">Methodology</a>
+                <a class="hover:text-accent transition-colors" href="#features">Features</a>
             </nav>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 sm:gap-4 shrink-0">
                 <button id="landing-shortcuts-btn" class="secondary-btn text-xs py-2 px-3" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
                     <span class="material-symbols-outlined text-sm">keyboard</span>
                 </button>
                 <button id="landing-theme-toggle" class="secondary-btn text-xs py-2 px-3 theme-toggle-btn" title="Switch to Dark Mode" aria-label="Toggle theme">
                     <span class="theme-toggle-icon text-sm">🌙</span>
                 </button>
-                <button class="access-workspace-btn oxford-btn">
-                    <span>Access Workspace</span>
+                <button class="access-workspace-btn oxford-btn px-3 py-2 sm:px-5 sm:py-2.5">
+                    <span class="hidden sm:inline">Access</span>
+                    <span>Workspace</span>
                     <span class="material-symbols-outlined text-sm">arrow_forward</span>
                 </button>
             </div>
         </header>
 
         <!-- Hero Section -->
-        <section class="relative min-h-screen flex flex-col items-center justify-center pt-32 pb-24 px-8 text-center border-b editorial-rule">
-            <div class="max-w-4xl mx-auto space-y-10">
-                <div class="font-mono text-[11px] uppercase tracking-[0.3em] text-secondary border-y editorial-rule py-2.5 inline-block px-10 bg-surface/50 rounded-full">
+        <section id="hero-section" class="relative min-h-screen flex flex-col items-center justify-center pt-28 sm:pt-32 pb-20 sm:pb-24 px-4 sm:px-8 text-center border-b editorial-rule">
+            <div class="max-w-4xl mx-auto space-y-8 sm:space-y-10 w-full">
+                <div class="font-mono text-xs uppercase tracking-[0.15em] sm:tracking-[0.3em] text-secondary border-y editorial-rule py-2.5 inline-block px-4 sm:px-10 bg-surface/50 rounded-full max-w-full">
                     Volume IV • Issue II • Scholarly Intelligence
                 </div>
-                <h1 class="cursive-logo text-6xl md:text-8xl text-primary leading-tight py-2">
+                <h1 class="cursive-logo text-5xl sm:text-6xl md:text-8xl text-accent leading-tight py-2">
                     AbstractiFy
                 </h1>
                 <div class="space-y-4">
-                    <h2 class="serif-heading text-3xl md:text-5xl text-on-surface tracking-tight leading-snug">
+                    <h2 class="serif-heading text-2xl sm:text-3xl md:text-5xl text-on-surface tracking-tight leading-snug">
                         De-jargonize research. Find consensus. Map the science.
                     </h2>
-                    <p class="font-sans text-lg text-secondary max-w-2xl mx-auto leading-relaxed">
+                    <p class="font-sans text-base sm:text-lg text-secondary max-w-2xl mx-auto leading-relaxed">
                         An open-source academic synthesis platform transforming static literature into an interactive intelligence suite with verified consensus, study matrices, and citation lineages.
                     </p>
                 </div>
@@ -124,13 +126,13 @@
                 <div class="max-w-xl mx-auto pt-2">
                     <form id="landing-search-form" class="relative">
                         <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary text-lg">search</span>
-                        <input id="landing-search-input" class="w-full bg-surface border border-outline rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-sans pl-11 pr-28 py-4 transition-all shadow-sm" placeholder="Ask a question or enter a hypothesis..." type="text">
+                        <input id="landing-search-input" class="w-full bg-surface border border-outline rounded-xl focus:border-accent focus:ring-2 focus:ring-accent/10 text-sm font-sans pl-11 pr-28 py-4 transition-colors shadow-sm" placeholder="Ask a question or enter a hypothesis..." type="text">
                         <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 oxford-btn">
                             Analyze
                         </button>
                     </form>
                 </div>
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-6 pt-2">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 pt-2">
                     <button class="access-workspace-btn oxford-btn py-3.5 px-8">
                         Initialize Workspace
                     </button>
@@ -141,16 +143,16 @@
                 </div>
                 <!-- Floating Kinetic Highlights -->
                 <div class="hidden lg:flex justify-center items-center gap-4 pt-4">
-                    <div class="shimmer-badge animate-float-slow inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/20 bg-surface/80 backdrop-blur-sm text-xs font-mono text-primary shadow-sm">
+                    <div class="shimmer-badge animate-float-slow inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-accent/20 bg-surface/80 backdrop-blur-sm text-xs font-mono text-accent shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>200M+ Academic Citations</span>
                     </div>
-                    <div class="shimmer-badge animate-float-delayed inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/20 bg-surface/80 backdrop-blur-sm text-xs font-mono text-primary shadow-sm">
-                        <span class="material-symbols-outlined text-xs text-primary">science</span>
+                    <div class="shimmer-badge animate-float-delayed inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-accent/20 bg-surface/80 backdrop-blur-sm text-xs font-mono text-accent shadow-sm">
+                        <span class="material-symbols-outlined text-xs text-accent">science</span>
                         <span>Consensus Synthesizer</span>
                     </div>
-                    <div class="shimmer-badge animate-float-slow inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/20 bg-surface/80 backdrop-blur-sm text-xs font-mono text-primary shadow-sm">
-                        <span class="material-symbols-outlined text-xs text-primary">functions</span>
+                    <div class="shimmer-badge animate-float-slow inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-accent/20 bg-surface/80 backdrop-blur-sm text-xs font-mono text-accent shadow-sm">
+                        <span class="material-symbols-outlined text-xs text-accent">functions</span>
                         <span>KaTeX Mathematical Verification</span>
                     </div>
                 </div>
@@ -158,30 +160,30 @@
         </section>
 
         <!-- Feature Showcase Grid -->
-        <section id="features" class="py-20 px-8 max-w-7xl mx-auto">
+        <section id="features" class="py-20 px-4 sm:px-8 max-w-7xl mx-auto">
             <div class="text-center mb-16 space-y-3">
-                <span class="font-mono text-xs uppercase tracking-[0.25em] text-primary">Core Architecture</span>
-                <h3 class="serif-heading text-4xl font-bold text-on-surface">Precision Research Suite</h3>
+                <span class="font-mono text-xs uppercase tracking-[0.25em] text-accent">Core Architecture</span>
+                <h3 class="serif-heading text-3xl sm:text-4xl font-bold text-on-surface">Precision Research Suite</h3>
                 <p class="text-secondary text-base max-w-lg mx-auto">Every module is isolated into its own dedicated workspace for deep focus and zero clutter.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div class="folio-card p-8 space-y-4">
-                    <span class="material-symbols-outlined text-primary text-3xl">balance</span>
-                    <h4 class="serif-heading text-2xl font-bold text-primary">The Consensus Meter</h4>
+                    <span class="material-symbols-outlined text-accent text-3xl">balance</span>
+                    <h4 class="serif-heading text-2xl font-bold text-accent">The Consensus Meter</h4>
                     <p class="text-secondary text-sm leading-relaxed">
                         Classifies findings across top peer-reviewed publications. See support vs. contradiction balance with sample-size weighted confidence scores.
                     </p>
                 </div>
                 <div class="folio-card p-8 space-y-4">
-                    <span class="material-symbols-outlined text-primary text-3xl">table_chart</span>
-                    <h4 class="serif-heading text-2xl font-bold text-primary">Study Comparison Matrix</h4>
+                    <span class="material-symbols-outlined text-accent text-3xl">table_chart</span>
+                    <h4 class="serif-heading text-2xl font-bold text-accent">Study Comparison Matrix</h4>
                     <p class="text-secondary text-sm leading-relaxed">
                         Extracts experimental parameters, sample sizes, methodology designs, and primary limitations automatically in an interactive spreadsheet format.
                     </p>
                 </div>
                 <div class="folio-card p-8 space-y-4">
-                    <span class="material-symbols-outlined text-primary text-3xl">hub</span>
-                    <h4 class="serif-heading text-2xl font-bold text-primary">Citation Lineage Graph</h4>
+                    <span class="material-symbols-outlined text-accent text-3xl">hub</span>
+                    <h4 class="serif-heading text-2xl font-bold text-accent">Citation Lineage Graph</h4>
                     <p class="text-secondary text-sm leading-relaxed">
                         Draggable, physics-stabilized citation network mapping papers by publication year and influence weight, exportable to Obsidian and BibTeX.
                     </p>
@@ -191,7 +193,7 @@
 
         <!-- Landing Footer -->
         <footer class="py-12 px-8 border-t editorial-rule text-center text-xs text-secondary font-mono">
-            <p>© MMXXIV AbstractiFy • Free & Open Source Academic Intelligence</p>
+            <p>© 2026 AbstractiFy • Free & Open Source Academic Intelligence</p>
         </footer>
     </div>
 
@@ -201,75 +203,87 @@
     <!-- ========================================== -->
     <div id="app-view" class="w-full hidden min-h-screen flex flex-col">
         <!-- Top Workspace Sticky Header -->
-        <header class="sticky top-0 w-full z-40 bg-surface/95 backdrop-blur-md border-b editorial-rule px-6 md:px-10 py-4 flex items-center justify-between gap-6 shadow-sm">
-            <div class="flex items-center gap-6">
+        <header class="sticky top-0 w-full z-40 bg-surface/95 backdrop-blur-md border-b editorial-rule px-4 sm:px-6 md:px-10 py-3 sm:py-4 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 sm:gap-4 lg:gap-6 shadow-sm relative">
+            <div class="flex items-center gap-4 sm:gap-6 shrink-0">
                 <div id="nav-brand-btn" class="flex items-center gap-2 cursor-pointer group">
-                    <span class="material-symbols-outlined text-primary text-2xl group-hover:scale-105 transition-transform">school</span>
-                    <span class="cursive-logo text-2xl font-bold text-primary tracking-tight">AbstractiFy</span>
+                    <span class="material-symbols-outlined text-accent text-2xl">school</span>
+                    <span class="cursive-logo text-xl sm:text-2xl font-bold text-accent tracking-tight">AbstractiFy</span>
                 </div>
                 <div class="hidden lg:flex items-center gap-4 text-xs font-mono uppercase tracking-wider text-secondary">
-                    <button id="nav-landing-link" class="hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
+                    <button id="nav-landing-link" class="hover:text-accent transition-colors cursor-pointer flex items-center gap-1">
                         <span class="material-symbols-outlined text-sm">home</span>
                         <span>Home</span>
                     </button>
                     <span class="text-outline">/</span>
-                    <span class="text-primary font-semibold">Workspace</span>
+                    <span class="text-accent font-semibold">Workspace</span>
                 </div>
             </div>
 
             <!-- Header Quick Search Form -->
-            <div class="flex-1 max-w-lg">
+            <div class="order-last w-full sm:order-none sm:flex-1 sm:max-w-lg sm:min-w-0">
                 <form id="search-form" class="relative">
-                    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary text-base">search</span>
-                    <input id="search-input" class="w-full bg-background border border-outline rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/10 text-xs font-sans pl-10 pr-20 py-2.5 transition-all" placeholder="Search literature or enter claim..." type="text">
-                    <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 bg-primary text-white text-[10px] font-mono uppercase rounded font-medium hover:bg-primary-hover transition-colors">
+                    <span class="material-symbols-outlined absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-secondary text-base">search</span>
+                    <input id="search-input" class="w-full bg-background border border-outline rounded-lg focus:border-accent focus:ring-2 focus:ring-accent/10 text-xs font-sans pl-9 pr-14 sm:pl-10 sm:pr-20 py-2.5 transition-colors" placeholder="Search literature or enter claim..." type="text">
+                    <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 sm:px-3 py-1 bg-primary text-white text-xs font-mono uppercase rounded font-medium hover:bg-primary-hover transition-colors">
                         Run
                     </button>
                 </form>
             </div>
 
-            <!-- Workspace Action Toolbar -->
-            <div class="flex items-center gap-3">
-                <button id="export-bib-btn" class="secondary-btn text-xs py-2 px-3.5" title="Export Bibliography" aria-label="Export Bibliography">
-                    <span class="material-symbols-outlined text-base">format_quote</span>
-                    <span class="hidden md:inline">Bibliography</span>
-                </button>
-                <button id="sessions-btn" class="secondary-btn text-xs py-2 px-3.5 flex items-center gap-1.5" title="Saved Research Sessions" aria-label="Saved Research Sessions">
-                    <span class="material-symbols-outlined text-base">bookmarks</span>
-                    <span class="hidden md:inline">Sessions</span>
-                    <span id="sessions-count-badge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-primary/10 text-primary font-mono font-semibold">0</span>
-                </button>
-                <button id="upload-pdf-btn" class="secondary-btn text-xs py-2 px-3.5">
-                    <span class="material-symbols-outlined text-base">upload_file</span>
-                    <span class="hidden md:inline">Upload Folio</span>
-                </button>
-                <input type="file" id="pdf-file-input" accept="application/pdf" multiple class="hidden">
-                
-                <button id="shortcuts-btn" class="secondary-btn text-xs py-2 px-3" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
-                    <span class="material-symbols-outlined text-base">keyboard</span>
-                </button>
+            <!-- Workspace Action Toolbar & Overflow Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div id="workspace-action-toolbar" role="toolbar" aria-label="Workspace actions" class="hidden lg:flex lg:static lg:flex-row lg:w-auto lg:p-0 lg:border-0 lg:shadow-none lg:bg-transparent items-center gap-2">
+                    <button id="export-bib-btn" class="secondary-btn text-xs py-2 px-3 justify-start" title="Export Bibliography" aria-label="Export Bibliography">
+                        <span class="material-symbols-outlined text-base">format_quote</span>
+                        <span class="lg:hidden xl:inline">Bibliography</span>
+                    </button>
+                    <button id="sessions-btn" class="secondary-btn text-xs py-2 px-3 flex items-center gap-1.5 justify-start" title="Saved Research Sessions" aria-label="Saved Research Sessions">
+                        <span class="material-symbols-outlined text-base">bookmarks</span>
+                        <span class="lg:hidden xl:inline">Sessions</span>
+                        <span id="sessions-count-badge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent font-mono font-semibold">0</span>
+                    </button>
+                    <button id="upload-pdf-btn" class="secondary-btn text-xs py-2 px-3 justify-start">
+                        <span class="material-symbols-outlined text-base">upload_file</span>
+                        <span class="lg:hidden xl:inline">Upload PDF</span>
+                    </button>
+                    <input type="file" id="pdf-file-input" accept="application/pdf" multiple class="hidden">
+
+                    <button id="shortcuts-btn" class="secondary-btn text-xs py-2 px-3 justify-start" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
+                        <span class="material-symbols-outlined text-base">keyboard</span>
+                        <span class="lg:hidden">Shortcuts</span>
+                    </button>
+                    <button id="settings-btn" class="secondary-btn text-xs py-2 px-3 justify-start" title="API Keys & Model Settings" aria-label="API Keys & Model Settings">
+                        <span class="material-symbols-outlined text-base">tune</span>
+                        <span class="lg:hidden">Settings</span>
+                    </button>
+                    <button id="nav-settings-link" class="hidden" aria-hidden="true"></button>
+                </div>
+
                 <button id="theme-toggle" class="secondary-btn text-xs py-2 px-3 theme-toggle-btn" title="Switch to Dark Mode" aria-label="Toggle theme">
                     <span id="theme-toggle-icon" class="theme-toggle-icon text-sm">🌙</span>
                 </button>
 
-                <button id="settings-btn" class="secondary-btn text-xs py-2 px-3" title="API Keys & Model Settings">
-                    <span class="material-symbols-outlined text-base">tune</span>
+                <button id="workspace-overflow-btn" type="button" class="lg:hidden secondary-btn text-xs py-2 px-3 flex items-center gap-1" aria-expanded="false" aria-controls="workspace-action-toolbar" aria-label="Toggle workspace actions menu">
+                    <span class="material-symbols-outlined text-base">menu</span>
                 </button>
-                <button id="nav-settings-link" class="hidden"></button>
             </div>
         </header>
 
         <!-- Main Workspace Body -->
-        <main class="flex-1 max-w-[1500px] w-full mx-auto px-6 md:px-10 py-8">
+        <main class="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8">
             <!-- Active Investigation Bar -->
             <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b editorial-rule">
                 <div>
-                    <div class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70 mb-1">Active Inquiry</div>
-                    <h1 id="workspace-title" class="serif-heading text-2xl md:text-3xl font-bold text-primary">
+                    <div class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70 mb-1">Active Inquiry</div>
+                    <h1 id="workspace-title" class="serif-heading font-bold text-accent">
                         Literature Workspace
                     </h1>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="deep-synthesis-btn" type="button" class="secondary-btn text-xs py-1.5 px-3 flex items-center gap-1.5" title="Run opt-in 5-agent deep synthesis stream">
+                        <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                        <span>Deep Multi-Agent Synthesis</span>
+                    </button>
                     <button id="save-session-btn" class="secondary-btn text-xs py-1.5 px-3 flex items-center gap-1.5" title="Save current research session" aria-label="Save current session">
                         <span class="material-symbols-outlined text-sm">bookmark_add</span>
                         <span>Save Session</span>
@@ -279,6 +293,30 @@
                     </span>
                 </div>
             </div>
+
+            <!-- Opt-In Multi-Agent Orchestration Trace Strip (Phase 3) -->
+            <section id="multi-query-trace-strip" class="hidden mb-6 folio-card p-4 space-y-3 max-h-56 overflow-y-auto" aria-label="Multi-agent orchestration trace">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b editorial-rule">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-accent text-base">hub</span>
+                        <span id="multi-query-status-label" class="font-mono text-xs uppercase tracking-wider font-semibold text-accent">Multi-Agent Synthesis Ready</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="multi-query-cancel-btn" type="button" class="secondary-btn text-xs py-1 px-2.5 hidden">Cancel</button>
+                        <button id="multi-query-collapse-btn" type="button" class="secondary-btn text-xs py-1 px-2.5" aria-expanded="true" aria-controls="multi-query-trace-body">Collapse</button>
+                    </div>
+                </div>
+                <div id="multi-query-trace-body" class="space-y-3">
+                    <div id="multi-query-agent-pills" class="flex flex-wrap items-center gap-2">
+                        <span class="agent-pill font-mono text-xs px-2.5 py-1 rounded-full border border-outline bg-surface-muted text-secondary" data-agent="memory" data-status="idle">memory: idle</span>
+                        <span class="agent-pill font-mono text-xs px-2.5 py-1 rounded-full border border-outline bg-surface-muted text-secondary" data-agent="search" data-status="idle">search: idle</span>
+                        <span class="agent-pill font-mono text-xs px-2.5 py-1 rounded-full border border-outline bg-surface-muted text-secondary" data-agent="analysis" data-status="idle">analysis: idle</span>
+                        <span class="agent-pill font-mono text-xs px-2.5 py-1 rounded-full border border-outline bg-surface-muted text-secondary" data-agent="methodology" data-status="idle">methodology: idle</span>
+                        <span class="agent-pill font-mono text-xs px-2.5 py-1 rounded-full border border-outline bg-surface-muted text-secondary" data-agent="writing" data-status="idle">writing: idle</span>
+                    </div>
+                    <div id="multi-query-synthesis-result" class="hidden text-sm text-on-surface bg-surface-muted border border-outline rounded-lg p-3 leading-relaxed whitespace-pre-wrap"></div>
+                </div>
+            </section>
 
             <!-- Workspace Multi-Tab Navigation Bar -->
             <div class="workspace-tabs-container">
@@ -305,7 +343,7 @@
                     </button>
                     <button class="workspace-tab-btn" data-tab="tab-copilot" role="tab" aria-selected="false">
                         <span class="material-symbols-outlined text-[18px]">psychology</span>
-                        <span>Assistant & Folio Copilot</span>
+                        <span>Assistant & PDF Copilot</span>
                         <span id="tab-badge-copilot" class="tab-badge">AI</span>
                     </button>
                 </nav>
@@ -314,7 +352,7 @@
             <!-- Loader Indicator -->
             <div id="loader" class="loader-container hidden py-12 text-center">
                 <div class="spinner"></div>
-                <span class="font-mono text-xs uppercase tracking-widest text-primary animate-pulse">
+                <span class="font-mono text-xs uppercase tracking-widest text-accent animate-pulse">
                     Synthesizing global research literature...
                 </span>
             </div>
@@ -324,13 +362,13 @@
             <!-- ========================================================= -->
             <div id="tab-consensus" class="workspace-tab-pane active space-y-8">
                 <!-- Consensus Overview Card -->
-                <article class="folio-card p-8 space-y-6">
+                <article class="folio-card p-6 sm:p-8 space-y-6">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b editorial-rule">
                         <div>
-                            <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Consensus Meter</span>
-                            <h2 class="serif-heading text-3xl font-bold text-on-surface">Scientific Synthesis</h2>
+                            <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">Consensus Meter</span>
+                            <h2 class="serif-heading font-bold text-on-surface">Scientific Synthesis</h2>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <button id="consensus-audio-briefing-btn" class="secondary-btn text-xs py-1.5 px-3 flex items-center gap-1.5" title="Listen to Two-Host Audio Briefing">
                                 <span class="material-symbols-outlined text-sm">podcasts</span>
                                 <span>Audio Briefing</span>
@@ -346,16 +384,16 @@
                                     <span>Export Synthesis</span>
                                     <span class="material-symbols-outlined text-sm">expand_more</span>
                                 </button>
-                                <div id="export-consensus-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-outline rounded-lg shadow-lg z-50 py-1 font-mono text-[11px]">
-                                    <button id="export-consensus-md" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between">
+                                <div id="export-consensus-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-outline rounded-lg shadow-lg z-50 py-1 font-mono text-xs">
+                                    <button id="export-consensus-md" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between">
                                         <span>Markdown (.md)</span>
                                         <span class="material-symbols-outlined text-xs">description</span>
                                     </button>
-                                    <button id="export-consensus-json" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between">
+                                    <button id="export-consensus-json" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between">
                                         <span>JSON Data (.json)</span>
                                         <span class="material-symbols-outlined text-xs">code</span>
                                     </button>
-                                    <button id="menu-screenshot-consensus" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between btn-export-screenshot" data-target="tab-consensus" data-filename="AbstractiFy_Consensus">
+                                    <button id="menu-screenshot-consensus" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between btn-export-screenshot" data-target="tab-consensus" data-filename="AbstractiFy_Consensus">
                                         <span>Share as Image (.png)</span>
                                         <span class="material-symbols-outlined text-xs">photo_camera</span>
                                     </button>
@@ -367,7 +405,7 @@
                     <!-- Progress Bar & Breakdown -->
                     <div id="consensus-progress-box" class="space-y-4 hidden">
                         <div class="flex flex-wrap justify-between items-center text-xs font-mono uppercase tracking-wider text-secondary">
-                            <span class="font-semibold text-primary">Aggregate Balance</span>
+                            <span class="font-semibold text-accent">Aggregate Balance</span>
                             <div class="flex items-center gap-6">
                                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> <span id="stat-supports">Supports</span></span>
                                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> <span id="stat-neutral">Mixed</span></span>
@@ -375,16 +413,16 @@
                             </div>
                         </div>
                         <div class="w-full h-3.5 bg-surface-muted rounded-full border border-outline overflow-hidden flex">
-                            <div id="consensus-bar-supports" class="h-full bg-emerald-600 transition-all duration-500" style="width: 0%;"></div>
-                            <div id="consensus-bar-neutral" class="h-full bg-purple-500 transition-all duration-500" style="width: 0%;"></div>
-                            <div id="consensus-bar-contradicts" class="h-full bg-rose-600 transition-all duration-500" style="width: 0%;"></div>
+                            <div id="consensus-bar-supports" class="h-full bg-emerald-600 transition-[width] duration-500" style="width: 0%;"></div>
+                            <div id="consensus-bar-neutral" class="h-full bg-purple-500 transition-[width] duration-500" style="width: 0%;"></div>
+                            <div id="consensus-bar-contradicts" class="h-full bg-rose-600 transition-[width] duration-500" style="width: 0%;"></div>
                         </div>
                     </div>
 
                     <!-- Welcome & Summary Text boxes -->
                     <div id="welcome-message" class="text-base text-secondary leading-relaxed bg-surface-muted p-6 rounded-lg border border-outline">
-                        <p class="font-medium text-primary mb-1">Welcome to Abstractify Research Workspace.</p>
-                        <p class="text-sm">Search any scientific proposition, clinical assertion, or computational question to classify findings, extract study parameters, and map citation networks across Semantic Scholar and OpenAlex.</p>
+                        <p class="font-medium text-accent mb-1">Welcome to AbstractiFy Research Workspace.</p>
+                        <p class="text-sm">Search any scientific proposition, clinical assertion, or computational question to classify findings, extract study parameters, and map citation networks across 12 academic literature sources including Semantic Scholar, OpenAlex, PubMed, arXiv, and Crossref.</p>
                     </div>
 
                     <p id="consensus-summary-text" class="text-base leading-relaxed text-on-surface bg-surface-muted p-6 rounded-lg border border-outline hidden">
@@ -394,18 +432,18 @@
                     <!-- Key Insights Cards -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                         <div class="p-6 bg-surface-muted border border-outline rounded-lg space-y-2">
-                            <div class="flex items-center gap-2 text-primary">
+                            <div class="flex items-center gap-2 text-accent">
                                 <span class="material-symbols-outlined text-lg">verified</span>
-                                <h4 class="font-mono text-xs uppercase tracking-wider font-semibold">Methodological Alignment</h4>
+                                <h4 class="font-mono text-sm uppercase tracking-wider font-semibold">Methodological Alignment</h4>
                             </div>
                             <p class="text-xs text-secondary leading-relaxed">
                                 Evaluates experimental tiers (Randomized Controlled Trials, Cohort Studies, Systematic Reviews) and weighs high-powered empirical evidence against observational data.
                             </p>
                         </div>
                         <div class="p-6 bg-surface-muted border border-outline rounded-lg space-y-2">
-                            <div class="flex items-center gap-2 text-primary">
+                            <div class="flex items-center gap-2 text-accent">
                                 <span class="material-symbols-outlined text-lg">psychology</span>
-                                <h4 class="font-mono text-xs uppercase tracking-wider font-semibold">Dialectical Boundary Resolution</h4>
+                                <h4 class="font-mono text-sm uppercase tracking-wider font-semibold">Why Studies Disagree</h4>
                             </div>
                             <p class="text-xs text-secondary leading-relaxed">
                                 Detects apparent contradictions and resolves whether conflicts stem from dosage variations, patient cohorts, or differing experimental benchmarks.
@@ -418,14 +456,14 @@
                 <div class="folio-card p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                         <div>
-                            <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Publication Velocity</span>
-                            <h3 class="serif-heading text-xl font-bold text-on-surface flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">trending_up</span>
+                            <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">Publication Velocity</span>
+                            <h3 class="serif-heading font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-accent">trending_up</span>
                                 <span>Research Trend Timeline</span>
                             </h3>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <input id="trend-compare-input" type="text" placeholder="Overlay topic to compare..." class="text-xs font-mono bg-surface border border-outline rounded-lg px-3 py-1.5 text-primary focus:ring-primary/20" />
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <input id="trend-compare-input" type="text" placeholder="Overlay topic to compare..." class="text-xs font-mono bg-surface border border-outline rounded-lg px-3 py-1.5 text-accent focus:ring-accent/20 flex-1 sm:flex-initial" />
                             <button id="trend-compare-btn" type="button" class="secondary-btn text-xs py-1.5 px-3">Compare</button>
                         </div>
                     </div>
@@ -441,10 +479,10 @@
             <div id="tab-matrix" class="workspace-tab-pane space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Structured Extraction</span>
-                        <h2 class="serif-heading text-2xl font-bold text-on-surface">Study Comparison Matrix</h2>
+                        <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">Structured Extraction</span>
+                        <h2 class="serif-heading font-bold text-on-surface">Study Comparison Matrix</h2>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button id="screenshot-matrix-btn" class="secondary-btn text-xs py-1.5 px-3 btn-export-screenshot flex items-center gap-1.5" title="Export Matrix as PNG" aria-label="Export Matrix as PNG" data-target="tab-matrix" data-filename="AbstractiFy_Matrix">
                             <span class="material-symbols-outlined text-sm">photo_camera</span>
                             <span class="hidden sm:inline">Export Image</span>
@@ -456,16 +494,16 @@
                                 <span>Export Matrix</span>
                                 <span class="material-symbols-outlined text-sm">expand_more</span>
                             </button>
-                            <div id="export-matrix-menu" class="hidden absolute right-0 mt-2 w-52 bg-surface border border-outline rounded-lg shadow-lg z-50 py-1 font-mono text-[11px]">
-                                <button id="export-csv-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between">
+                            <div id="export-matrix-menu" class="hidden absolute right-0 mt-2 w-52 bg-surface border border-outline rounded-lg shadow-lg z-50 py-1 font-mono text-xs">
+                                <button id="export-csv-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between">
                                     <span>CSV Spreadsheet (.csv)</span>
                                     <span class="material-symbols-outlined text-xs">table_chart</span>
                                 </button>
-                                <button id="export-matrix-md-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between">
+                                <button id="export-matrix-md-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between">
                                     <span>Markdown Table (.md)</span>
                                     <span class="material-symbols-outlined text-xs">grid_on</span>
                                 </button>
-                                <button id="menu-screenshot-matrix" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between btn-export-screenshot" data-target="tab-matrix" data-filename="AbstractiFy_Matrix">
+                                <button id="menu-screenshot-matrix" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between btn-export-screenshot" data-target="tab-matrix" data-filename="AbstractiFy_Matrix">
                                     <span>Share as Image (.png)</span>
                                     <span class="material-symbols-outlined text-xs">photo_camera</span>
                                 </button>
@@ -504,10 +542,10 @@
             <div id="tab-graph" class="workspace-tab-pane space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Citation Topology</span>
-                        <h2 class="serif-heading text-2xl font-bold text-on-surface">Interactive Citation Lineage</h2>
+                        <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">Citation Topology</span>
+                        <h2 class="serif-heading font-bold text-on-surface">Interactive Citation Lineage</h2>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button id="screenshot-graph-btn" class="secondary-btn text-xs py-1.5 px-3 btn-export-screenshot flex items-center gap-1.5" title="Export Graph as PNG" aria-label="Export Graph as PNG" data-target="tab-graph" data-filename="AbstractiFy_Graph">
                             <span class="material-symbols-outlined text-sm">photo_camera</span>
                             <span class="hidden sm:inline">Export Image</span>
@@ -519,20 +557,20 @@
                                 <span>Export Graph</span>
                                 <span class="material-symbols-outlined text-sm">expand_more</span>
                             </button>
-                            <div id="export-graph-menu" class="hidden absolute right-0 mt-2 w-56 bg-surface border border-outline rounded-lg shadow-lg z-50 py-1 font-mono text-[11px]">
-                                <button id="export-graph-json-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between">
+                            <div id="export-graph-menu" class="hidden absolute right-0 mt-2 w-56 bg-surface border border-outline rounded-lg shadow-lg z-50 py-1 font-mono text-xs">
+                                <button id="export-graph-json-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between">
                                     <span>Obsidian Graph (.json)</span>
                                     <span class="material-symbols-outlined text-xs">share</span>
                                 </button>
-                                <button id="export-graph-bibtex-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between">
+                                <button id="export-graph-bibtex-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between">
                                     <span>BibTeX References (.bib)</span>
                                     <span class="material-symbols-outlined text-xs">book</span>
                                 </button>
-                                <button id="export-graph-ris-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between">
+                                <button id="export-graph-ris-btn" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between">
                                     <span>Zotero / Mendeley (.ris)</span>
                                     <span class="material-symbols-outlined text-xs">library_books</span>
                                 </button>
-                                <button id="menu-screenshot-graph" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-primary flex items-center justify-between btn-export-screenshot" data-target="tab-graph" data-filename="AbstractiFy_Graph">
+                                <button id="menu-screenshot-graph" class="w-full text-left px-4 py-2 hover:bg-surface-muted text-accent flex items-center justify-between btn-export-screenshot" data-target="tab-graph" data-filename="AbstractiFy_Graph">
                                     <span>Share as Image (.png)</span>
                                     <span class="material-symbols-outlined text-xs">photo_camera</span>
                                 </button>
@@ -550,7 +588,7 @@
                     </div>
                 </div>
                 <div class="graph-legend-bar rounded-lg flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex flex-wrap items-center gap-2 sm:gap-4 font-mono text-[11px]">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-4 font-mono text-xs">
                         <button type="button" class="legend-filter-btn px-2 py-1 rounded hover:bg-surface-muted transition-colors flex items-center gap-1.5" data-role="landmark" title="Filter by Landmark Studies">
                             <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50"></span>
                             <span>Landmark Study</span>
@@ -572,7 +610,7 @@
                             <span>Co-cited External</span>
                         </button>
                     </div>
-                    <span id="network-stats-badge" class="font-mono text-[10px] text-secondary-muted bg-surface px-2.5 py-1 rounded border border-outline">
+                    <span id="network-stats-badge" class="font-mono text-xs text-secondary-muted bg-surface px-2.5 py-1 rounded border border-outline">
                         Interactive Lineage Graph • Draggable Nodes • Click to Inspect
                     </span>
                 </div>
@@ -581,9 +619,9 @@
                 <div class="folio-card p-6 space-y-4 mt-6">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                         <div>
-                            <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Global Footprint</span>
-                            <h3 class="serif-heading text-xl font-bold text-on-surface flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary">public</span>
+                            <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">Global Footprint</span>
+                            <h3 class="serif-heading font-bold text-on-surface flex items-center gap-2">
+                                <span class="material-symbols-outlined text-accent">public</span>
                                 <span>Research Geography Map</span>
                             </h3>
                         </div>
@@ -599,12 +637,12 @@
             <div id="tab-literature" class="workspace-tab-pane space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">Global Repository Ingestion</span>
-                        <h2 class="serif-heading text-2xl font-bold text-on-surface">Literature Explorer</h2>
-                        <p class="text-xs text-secondary mt-1">Directly explore ingested publications from Semantic Scholar and OpenAlex with citation intent tags.</p>
+                        <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">Paper Search Results</span>
+                        <h2 class="serif-heading font-bold text-on-surface">Literature Explorer</h2>
+                        <p class="text-xs text-secondary mt-1">Directly explore ingested publications across 12 academic literature sources including Semantic Scholar, OpenAlex, PubMed, arXiv, and Crossref with citation intent tags.</p>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <select id="paper-sort-select" aria-label="Sort papers" class="text-xs font-mono bg-surface border border-outline rounded-lg px-2.5 py-2 text-primary focus:ring-primary/20">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select id="paper-sort-select" aria-label="Sort papers" class="text-xs font-mono bg-surface border border-outline rounded-lg px-2.5 py-2 text-accent focus:ring-accent/20">
                             <option value="relevance">Sort: Relevance</option>
                             <option value="altmetric">Sort by Buzz Score (Altmetric)</option>
                             <option value="citations">Sort: Citations</option>
@@ -626,31 +664,31 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- TAB 5: ASSISTANT & FOLIO COPILOT PANE                     -->
+            <!-- TAB 5: ASSISTANT & PDF COPILOT PANE                       -->
             <!-- ========================================================= -->
             <div id="tab-copilot" class="workspace-tab-pane space-y-6">
                 <div>
-                    <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/70">AI Research Companion</span>
-                    <h2 class="serif-heading text-2xl font-bold text-on-surface">Assistant & Folio Copilot</h2>
+                    <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">AI Research Companion</span>
+                    <h2 class="serif-heading font-bold text-on-surface">Assistant & PDF Copilot</h2>
                     <div id="loaded-docs-bar" class="flex flex-wrap items-center gap-2 mt-2"></div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                    <!-- Left: Mathematical Foundation & PDF Folio (5 cols) -->
+                    <!-- Left: Mathematical Foundation & PDF Reader (5 cols) -->
                     <div class="lg:col-span-5 space-y-6">
                         <div class="folio-card p-6 space-y-4">
                             <div class="flex items-center justify-between pb-3 border-b editorial-rule">
-                                <div class="flex items-center gap-2 text-primary">
+                                <div class="flex items-center gap-2 text-accent">
                                     <span class="material-symbols-outlined text-lg">functions</span>
-                                    <h4 class="font-mono text-xs uppercase tracking-wider font-semibold">Mathematical Foundations</h4>
+                                    <h4 class="font-mono text-sm uppercase tracking-wider font-semibold">Mathematical Foundations</h4>
                                 </div>
                             </div>
                             <div id="formula-explanation-container">
                                 <div id="formula-list" class="flex flex-wrap gap-2 mb-4">
-                                    <span class="text-xs text-secondary italic">Upload a research PDF folio to extract LaTeX math formulas automatically</span>
+                                    <span class="text-xs text-secondary italic">Upload a research PDF to extract LaTeX math formulas automatically</span>
                                 </div>
                                 <div id="formula-explanation" class="hidden space-y-3 bg-surface-muted p-4 rounded-lg border border-outline">
-                                    <div id="selected-formula-text" class="py-4 text-center text-primary font-mono text-base border-b border-outline">
+                                    <div id="selected-formula-text" class="py-4 text-center text-accent font-mono text-base border-b border-outline">
                                         <!-- Selected Formula Math -->
                                     </div>
                                     <p id="selected-formula-desc" class="text-xs text-secondary leading-relaxed">
@@ -662,9 +700,9 @@
 
                         <!-- In-Document PDF Visual Copilot Reader (Issue #39) -->
                         <div class="folio-card p-6 space-y-3">
-                            <div class="flex items-center justify-between border-b editorial-rule pb-2">
-                                <span class="font-mono text-xs font-semibold text-primary uppercase tracking-wider">Visual PDF Reader</span>
-                                <div class="flex items-center gap-1.5 font-mono text-[11px]">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b editorial-rule pb-2">
+                                <span class="font-mono text-xs font-semibold text-accent uppercase tracking-wider">Visual PDF Reader</span>
+                                <div class="flex items-center gap-1.5 font-mono text-xs">
                                     <button id="pdf-prev-page" type="button" class="px-2 py-0.5 rounded border border-outline hover:bg-surface-muted cursor-pointer">Prev</button>
                                     <span id="pdf-page-indicator" class="text-secondary">Page 0 / 0</span>
                                     <button id="pdf-next-page" type="button" class="px-2 py-0.5 rounded border border-outline hover:bg-surface-muted cursor-pointer">Next</button>
@@ -681,42 +719,42 @@
                             <div id="pdf-copilot-explanation" class="hidden p-3 rounded-lg bg-surface-muted border border-outline text-xs text-secondary space-y-1"></div>
                         </div>
 
-                        <div class="folio-card p-6 space-y-4 bg-primary-light/50 border-primary/20">
-                            <div class="flex items-center gap-2 text-primary font-semibold text-xs font-mono uppercase">
+                        <div class="folio-card p-6 space-y-4 bg-primary-light/50 border-accent/20">
+                            <div class="flex items-center gap-2 text-accent font-semibold text-xs font-mono uppercase">
                                 <span class="material-symbols-outlined text-base">upload_file</span>
-                                <span>Folio Ingestion Engine</span>
+                                <span>PDF Ingestion Engine</span>
                             </div>
                             <p class="text-xs text-secondary leading-relaxed">
-                                Upload full-text research PDFs. Abstractify performs local chunking, vector indexing, and in-document question-answering with exact citation quotes.
+                                Upload full-text research PDFs. AbstractiFy performs local chunking, vector indexing, and in-document question-answering with exact citation quotes.
                             </p>
                         </div>
                     </div>
 
                     <!-- Right: Conversational AI Research Assistant (7 cols) -->
                     <div class="lg:col-span-7">
-                        <div class="bg-primary rounded-xl p-6 text-white space-y-5 shadow-md flex flex-col h-[580px]">
+                        <div class="bg-primary rounded-xl p-6 text-white space-y-5 shadow-md flex flex-col min-h-[420px] h-[65dvh] max-h-[680px]">
                             <div class="flex items-center justify-between border-b border-white/15 pb-3">
                                 <div class="flex items-center gap-2">
                                     <span class="material-symbols-outlined text-sky-300 text-lg">ink_pen</span>
-                                    <h4 class="font-mono text-xs uppercase tracking-wider font-semibold">Research Synthesis Agent</h4>
+                                    <h4 class="font-mono text-sm uppercase tracking-wider font-semibold">Research Synthesis Agent</h4>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <span id="folio-reading-badge" class="hidden"></span>
-                                    <span class="text-[10px] font-mono text-white/60">Powered by Gemini AI</span>
+                                    <span class="text-xs font-mono text-white/70">Powered by Gemini AI</span>
                                 </div>
                             </div>
                             
                             <!-- Chat Messages Stream -->
                             <div id="chat-messages" class="flex-1 overflow-y-auto pr-2 space-y-3">
                                 <p class="text-xs italic leading-relaxed text-white/80 border-l-2 border-sky-400 pl-3">
-                                    Greetings! I am your scientific synthesis agent. You can ask me to compare study methodologies, summarize consensus balances, or analyze equations from your uploaded folio.
+                                    Greetings! I am your scientific synthesis agent. You can ask me to compare study methodologies, summarize consensus balances, or analyze equations from your uploaded PDF.
                                 </p>
                             </div>
 
                             <!-- Chat Input Form -->
                             <div class="pt-3 border-t border-white/15">
                                 <form id="chat-form" class="relative">
-                                    <input id="chat-input" type="text" class="w-full bg-white/10 border border-white/20 focus:border-white focus:ring-0 text-xs text-white rounded-lg py-3 pl-4 pr-12 font-sans placeholder:text-white/40" placeholder="Ask about papers, methodologies, or uploaded folio..." required>
+                                    <input id="chat-input" type="text" class="w-full bg-white/10 border border-white/20 focus:border-white focus:ring-0 text-xs text-white rounded-lg py-3 pl-4 pr-12 font-sans placeholder:text-white/40" placeholder="Ask about papers, methodologies, or uploaded PDF..." required>
                                     <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-white hover:text-sky-300 transition-colors">
                                         <span class="material-symbols-outlined text-base">send</span>
                                     </button>
@@ -730,7 +768,7 @@
 
         <!-- Workspace Footer -->
         <footer class="mt-auto py-8 px-8 border-t editorial-rule text-center text-xs text-secondary/70 font-mono">
-            <p>© MMXXIV AbstractiFy AI • Epistemic Scientific Research Intelligence</p>
+            <p>© 2026 AbstractiFy AI • Epistemic Scientific Research Intelligence</p>
         </footer>
     </div>
 
@@ -789,22 +827,24 @@
         <div class="modal-content max-w-xl">
             <div class="modal-header border-b editorial-rule pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-xl">search</span>
+                    <span class="material-symbols-outlined text-accent text-xl">search</span>
                     <h3 id="palette-modal-title" class="text-base font-serif font-bold">Quick Command Palette</h3>
                 </div>
                 <button id="palette-close-btn" class="close-btn" aria-label="Close command palette">&times;</button>
             </div>
             <div class="pt-4 space-y-4">
                 <form id="palette-search-form" class="relative">
-                    <input id="palette-search-input" type="text" placeholder="Search academic topics, authors, or DOIs..." class="w-full px-4 py-3 bg-surface border border-outline rounded-lg text-sm font-sans focus:outline-none focus:border-primary pr-20" aria-label="Search query">
+                    <input id="palette-search-input" type="text" placeholder="Search academic topics, authors, or DOIs..." class="w-full px-4 py-3 bg-surface border border-outline rounded-lg text-sm font-sans focus:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 pr-20" aria-label="Search query">
                     <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 oxford-btn text-xs py-1.5 px-3">Search</button>
                 </form>
                 <div class="text-xs text-secondary font-mono flex flex-wrap items-center justify-between gap-2 pt-2 border-t editorial-rule">
                     <span>Navigation Shortcuts:</span>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <span class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">1</kbd> Consensus</span>
                         <span class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">2</kbd> Matrix</span>
                         <span class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">3</kbd> Graph</span>
+                        <span class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">4</kbd> Papers</span>
+                        <span class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">5</kbd> Copilot</span>
                     </div>
                 </div>
             </div>
@@ -816,13 +856,13 @@
         <div class="modal-content max-w-lg">
             <div class="modal-header border-b editorial-rule pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-xl">keyboard</span>
+                    <span class="material-symbols-outlined text-accent text-xl">keyboard</span>
                     <h3 id="shortcuts-modal-title" class="text-base font-serif font-bold">Keyboard Navigation Shortcuts</h3>
                 </div>
                 <button id="shortcuts-close-btn" class="close-btn" aria-label="Close keyboard shortcuts help">&times;</button>
             </div>
             <div class="space-y-4 pt-4 text-xs font-sans">
-                <div class="grid grid-cols-2 gap-y-3 gap-x-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-4">
                     <div class="flex items-center justify-between py-1 border-b border-outline/50">
                         <span class="text-secondary font-medium">Quick Command Palette</span>
                         <div class="flex items-center gap-1"><kbd class="kbd-badge">Ctrl/⌘</kbd>+<kbd class="kbd-badge">K</kbd></div>
@@ -844,16 +884,24 @@
                         <div class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">3</kbd></div>
                     </div>
                     <div class="flex items-center justify-between py-1 border-b border-outline/50">
+                        <span class="text-secondary font-medium">Literature Explorer</span>
+                        <div class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">4</kbd></div>
+                    </div>
+                    <div class="flex items-center justify-between py-1 border-b border-outline/50">
+                        <span class="text-secondary font-medium">Assistant & PDF Copilot</span>
+                        <div class="flex items-center gap-1"><kbd class="kbd-badge">Alt</kbd>+<kbd class="kbd-badge">5</kbd></div>
+                    </div>
+                    <div class="flex items-center justify-between py-1 border-b border-outline/50">
+                        <span class="text-secondary font-medium">Tablist Navigation</span>
+                        <div class="flex items-center gap-1"><kbd class="kbd-badge">←</kbd>/<kbd class="kbd-badge">→</kbd></div>
+                    </div>
+                    <div class="flex items-center justify-between py-1 border-b border-outline/50">
                         <span class="text-secondary font-medium">Dismiss Active Modal</span>
                         <kbd class="kbd-badge">Esc</kbd>
                     </div>
                     <div class="flex items-center justify-between py-1 border-b border-outline/50">
                         <span class="text-secondary font-medium">Keyboard Help</span>
                         <kbd class="kbd-badge">?</kbd>
-                    </div>
-                    <div class="flex items-center justify-between py-1 border-b border-outline/50">
-                        <span class="text-secondary font-medium">Toggle Dark Theme</span>
-                        <span class="text-primary font-mono text-[11px]">Header Icon</span>
                     </div>
                 </div>
             </div>
@@ -865,7 +913,7 @@
         <div class="modal-content max-w-2xl">
             <div class="modal-header border-b editorial-rule pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-xl">format_quote</span>
+                    <span class="material-symbols-outlined text-accent text-xl">format_quote</span>
                     <h3 id="bib-modal-title" class="text-base font-serif font-bold">Bibliography Generator</h3>
                 </div>
                 <button id="bib-close-btn" class="close-btn" aria-label="Close bibliography modal">&times;</button>
@@ -873,8 +921,8 @@
             <div class="space-y-4 pt-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-sans">
                     <div class="flex items-center gap-2">
-                        <label for="bib-style-select" class="font-mono text-secondary uppercase tracking-wider text-[11px]">Citation Style:</label>
-                        <select id="bib-style-select" class="bg-surface border border-outline rounded px-2.5 py-1.5 text-xs font-mono focus:border-primary focus:outline-none cursor-pointer">
+                        <label for="bib-style-select" class="font-mono text-secondary uppercase tracking-wider text-xs">Citation Style:</label>
+                        <select id="bib-style-select" class="bg-surface border border-outline rounded px-2.5 py-1.5 text-xs font-mono focus:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 cursor-pointer">
                             <option value="apa" selected>APA 7th Edition</option>
                             <option value="mla">MLA 9th Edition</option>
                             <option value="chicago">Chicago 17th Edition</option>
@@ -883,11 +931,11 @@
                             <option value="ris">RIS / EndNote / Zotero (.ris)</option>
                         </select>
                     </div>
-                    <span id="bib-count-badge" class="tab-badge text-[11px] font-mono self-start sm:self-auto">All Papers Selected</span>
+                    <span id="bib-count-badge" class="tab-badge text-xs font-mono self-start sm:self-auto">All Papers Selected</span>
                 </div>
 
                 <div class="relative">
-                    <textarea id="bib-preview-text" class="w-full h-64 p-3 bg-surface border border-outline rounded-lg font-mono text-xs text-on-surface leading-relaxed resize-y focus:outline-none focus:border-primary" readonly aria-label="Formatted bibliography preview"></textarea>
+                    <textarea id="bib-preview-text" class="w-full h-64 p-3 bg-surface border border-outline rounded-lg font-mono text-xs text-on-surface leading-relaxed resize-y focus:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30" readonly aria-label="Formatted bibliography preview"></textarea>
                 </div>
 
                 <div class="flex items-center justify-between gap-3 pt-2 border-t editorial-rule">
@@ -915,9 +963,9 @@
         <div class="modal-content max-w-2xl">
             <div class="modal-header border-b editorial-rule pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-xl">bookmarks</span>
+                    <span class="material-symbols-outlined text-accent text-xl">bookmarks</span>
                     <h3 id="sessions-modal-title" class="text-base font-serif font-bold">Saved Research Sessions</h3>
-                    <span id="modal-sessions-count" class="tab-badge text-[10px] font-mono">0 / 10 Stored</span>
+                    <span id="modal-sessions-count" class="tab-badge text-xs font-mono">0 / 10 Stored</span>
                 </div>
                 <button id="sessions-close-btn" class="close-btn" aria-label="Close saved sessions modal">&times;</button>
             </div>
@@ -925,17 +973,17 @@
             <!-- Save Current Workspace Session Panel -->
             <div class="p-4 bg-surface-muted/60 border border-outline rounded-xl mt-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="font-mono text-[10px] uppercase tracking-wider text-secondary font-semibold">Save Current Inquiry</span>
-                    <span id="save-session-status" class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400"></span>
+                    <span class="font-mono text-xs uppercase tracking-wider text-secondary font-semibold">Save Current Inquiry</span>
+                    <span id="save-session-status" class="font-mono text-xs text-emerald-600 dark:text-emerald-400"></span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                     <div class="md:col-span-6">
                         <label for="session-title-input" class="sr-only">Session Title</label>
-                        <input id="session-title-input" type="text" placeholder="Session Title (e.g. SGLT2 Renal Preservation)" class="w-full bg-surface border border-outline rounded-lg px-3 py-2 text-xs font-sans text-on-surface focus:border-primary focus:outline-none">
+                        <input id="session-title-input" type="text" placeholder="Session Title (e.g. SGLT2 Renal Preservation)" class="w-full bg-surface border border-outline rounded-lg px-3 py-2 text-xs font-sans text-on-surface focus:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30">
                     </div>
                     <div class="md:col-span-4">
                         <label for="session-tags-input" class="sr-only">Tags</label>
-                        <input id="session-tags-input" type="text" placeholder="Tags (e.g. Nephrology, Clinical)" class="w-full bg-surface border border-outline rounded-lg px-3 py-2 text-xs font-sans text-on-surface focus:border-primary focus:outline-none">
+                        <input id="session-tags-input" type="text" placeholder="Tags (e.g. Nephrology, Clinical)" class="w-full bg-surface border border-outline rounded-lg px-3 py-2 text-xs font-sans text-on-surface focus:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30">
                     </div>
                     <div class="md:col-span-2">
                         <button id="btn-save-current-session" class="w-full oxford-btn text-xs py-2 px-3 flex items-center justify-center gap-1 cursor-pointer">
@@ -944,12 +992,19 @@
                         </button>
                     </div>
                 </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span id="cloud-sync-status-badge" class="hidden tab-badge text-xs font-mono">Local Only</span>
+                    <button id="btn-cloud-sync-session" type="button" class="secondary-btn text-xs py-1.5 px-3 flex items-center gap-1.5 cursor-pointer ml-auto" title="Save snapshot to cloud and copy share link">
+                        <span class="material-symbols-outlined text-sm">cloud_upload</span>
+                        <span>Share / Cloud Snapshot</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Saved Sessions List -->
             <div class="space-y-3 pt-4">
                 <div class="flex items-center justify-between">
-                    <h4 class="font-mono text-[11px] uppercase tracking-wider text-secondary font-semibold">Recent Sessions</h4>
+                    <h4 class="font-mono text-xs uppercase tracking-wider text-secondary font-semibold">Recent Sessions</h4>
                     <button id="clear-all-sessions-btn" class="text-secondary hover:text-red-700 text-xs font-mono transition-colors flex items-center gap-1 cursor-pointer">
                         <span class="material-symbols-outlined text-sm">delete_sweep</span>
                         <span>Clear All</span>
@@ -967,10 +1022,10 @@
         <div class="bg-surface border border-outline rounded-xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
             <div class="flex items-center justify-between px-6 py-4 border-b editorial-rule">
                 <div>
-                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/70">Semantic Scholar Graph</span>
-                    <h3 id="recommend-modal-title" class="serif-heading text-lg font-bold text-primary">Recommended Similar Papers</h3>
+                    <span class="font-mono text-xs uppercase tracking-[0.2em] text-accent/70">Related Literature Recommendations</span>
+                    <h3 id="recommend-modal-title" class="serif-heading text-lg font-bold text-accent">Recommended Similar Papers</h3>
                 </div>
-                <button id="close-recommend-modal-btn" class="text-secondary hover:text-primary p-1 rounded cursor-pointer" aria-label="Close recommendations modal">
+                <button id="close-recommend-modal-btn" class="text-secondary hover:text-accent p-1 rounded cursor-pointer text-xs" aria-label="Close recommendations modal">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
@@ -981,23 +1036,26 @@
     </div>
 
     <!-- PDF Visual Copilot Floating Popover (Issue #39) -->
-    <div id="pdf-copilot-popover" class="hidden fixed z-50 bg-surface border border-outline rounded-lg shadow-2xl px-2 py-1.5 flex items-center gap-1.5 font-mono text-[11px]">
-        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-primary cursor-pointer" data-action="explain_math">Explain Equation</button>
-        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-primary cursor-pointer" data-action="de_jargonize">De-Jargonize</button>
-        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-primary cursor-pointer" data-action="summarize_table">Summarize Table</button>
-        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-primary cursor-pointer" data-action="resolve_citation">Citation</button>
+    <div id="pdf-copilot-popover" class="hidden fixed z-50 bg-surface border border-outline rounded-lg shadow-2xl px-2 py-1.5 flex items-center gap-1.5 font-mono text-xs">
+        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-accent cursor-pointer" data-action="explain_math">Explain Equation</button>
+        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-accent cursor-pointer" data-action="de_jargonize">De-Jargonize</button>
+        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-accent cursor-pointer" data-action="summarize_table">Summarize Table</button>
+        <button type="button" class="copilot-action-btn px-2 py-1 rounded hover:bg-surface-muted text-accent cursor-pointer" data-action="resolve_citation">Citation</button>
     </div>
 
-    <!-- Session Notification Toast (Issue #18) -->
-    <div id="session-toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 bg-surface border border-outline rounded-lg shadow-xl font-mono text-xs text-primary flex items-center gap-2 pointer-events-none opacity-0 transition-opacity duration-300" role="status" aria-live="polite">
-        <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base">bookmark_check</span>
-        <span id="session-toast-msg">✨ Session saved successfully!</span>
-    </div>
+    <!-- Stacked Toast Notifications -->
+    <div id="toast-stack" class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2 pointer-events-none">
+        <!-- Session Notification Toast (Issue #18) -->
+        <div id="session-toast" class="hidden px-4 py-3 bg-surface border border-outline rounded-lg shadow-xl font-mono text-xs text-accent flex items-center gap-2 pointer-events-none opacity-0 transition-opacity duration-300" role="status" aria-live="polite">
+            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base">bookmark_check</span>
+            <span id="session-toast-msg">✨ Session saved successfully!</span>
+        </div>
 
-    <!-- Screenshot Export Toast Notification (Issue #03) -->
-    <div id="screenshot-toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 bg-surface border border-outline rounded-lg shadow-xl font-mono text-xs text-primary flex items-center gap-2 pointer-events-none opacity-0 transition-opacity duration-300" role="status" aria-live="polite">
-        <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base">photo_camera</span>
-        <span id="screenshot-toast-msg">✨ Screenshot exported as PNG!</span>
+        <!-- Screenshot Export Toast Notification (Issue #03) -->
+        <div id="screenshot-toast" class="hidden px-4 py-3 bg-surface border border-outline rounded-lg shadow-xl font-mono text-xs text-accent flex items-center gap-2 pointer-events-none opacity-0 transition-opacity duration-300" role="status" aria-live="polite">
+            <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base">photo_camera</span>
+            <span id="screenshot-toast-msg">✨ Screenshot exported as PNG!</span>
+        </div>
     </div>
 
     <!-- html2canvas Screenshot Capture Library (Issue #03) -->

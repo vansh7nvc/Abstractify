@@ -1,5 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { calculateTilt, initTiltCards, initMagneticButtons } from '../js/motion.js';
+import {
+    calculateTilt,
+    initTiltCards,
+    initMagneticButtons,
+    prefersReducedMotion,
+    animatePanelEnter,
+    animateStagger,
+} from '../js/motion.js';
 
 describe('public/js/motion.js (Kinetic Motion Suite)', () => {
     describe('calculateTilt', () => {
@@ -187,6 +194,63 @@ describe('public/js/motion.js (Kinetic Motion Suite)', () => {
             expect(btn.style.transform).toBe('translate(0px, 0px)');
 
             cleanup();
+        });
+    });
+
+    describe('WAAPI motion helpers (animatePanelEnter & animateStagger)', () => {
+        let originalMatchMedia;
+
+        beforeEach(() => {
+            originalMatchMedia = window.matchMedia;
+            window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+        });
+
+        afterEach(() => {
+            window.matchMedia = originalMatchMedia;
+            document.body.innerHTML = '';
+        });
+
+        it('detects prefersReducedMotion safely', () => {
+            expect(prefersReducedMotion()).toBe(false);
+            window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+            expect(prefersReducedMotion()).toBe(true);
+        });
+
+        it('animates panel entrance with WAAPI when supported and skips when reduced-motion is active', () => {
+            const panel = document.createElement('div');
+            const fakeAnim = { cancel: vi.fn() };
+            panel.animate = vi.fn(() => fakeAnim);
+
+            const anim = animatePanelEnter(panel, { duration: 180 });
+            expect(anim).toBe(fakeAnim);
+            expect(panel.animate).toHaveBeenCalledTimes(1);
+
+            window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+            expect(animatePanelEnter(panel)).toBeNull();
+            expect(panel.animate).toHaveBeenCalledTimes(1);
+        });
+
+        it('falls back safely when element.animate is unavailable', () => {
+            const panel = document.createElement('div');
+            panel.animate = undefined;
+            expect(animatePanelEnter(panel)).toBeNull();
+            expect(animatePanelEnter(null)).toBeNull();
+        });
+
+        it('staggers element animations via selector or collection', () => {
+            document.body.innerHTML = '<div class="stagger-item"></div><div class="stagger-item"></div>';
+            const items = document.querySelectorAll('.stagger-item');
+            items.forEach((el) => {
+                el.animate = vi.fn(() => ({ id: 'a' }));
+            });
+
+            const anims = animateStagger('.stagger-item', { staggerMs: 40 });
+            expect(anims).toHaveLength(2);
+            expect(items[0].animate).toHaveBeenCalledWith(expect.any(Array), expect.objectContaining({ delay: 0 }));
+            expect(items[1].animate).toHaveBeenCalledWith(expect.any(Array), expect.objectContaining({ delay: 40 }));
+
+            window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+            expect(animateStagger(items)).toEqual([]);
         });
     });
 });

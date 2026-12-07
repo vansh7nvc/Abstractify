@@ -55,6 +55,11 @@ export class PDFVisualCopilot {
         this.currentPage = 1;
         this.scale = 1.25;
         this.currentPageText = '';
+        this.renderTask = null;
+        this._renderSeq = 0;
+        this._resizeObserver = null;
+        this._resizeTimer = null;
+        this._lastViewportWidth = 0;
     }
 
     async loadFromFile(file, pdfjsLib = null) {
@@ -72,10 +77,23 @@ export class PDFVisualCopilot {
 
     async renderPage(pageNum) {
         if (!this.pdfDoc || !this.canvas) return;
+        const seq = ++this._renderSeq;
+
+        if (this.renderTask && typeof this.renderTask.cancel === 'function') {
+            try {
+                this.renderTask.cancel();
+            } catch {
+                // Ignore cancellation errors on completed tasks
+            }
+            this.renderTask = null;
+        }
+
         const clamped = Math.max(1, Math.min(pageNum, this.pdfDoc.numPages || 1));
         this.currentPage = clamped;
 
         const page = await this.pdfDoc.getPage(clamped);
+        if (seq !== this._renderSeq) return;
+
         const viewport = page.getViewport({ scale: this.scale });
         const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
 
@@ -87,10 +105,27 @@ export class PDFVisualCopilot {
         const ctx = this.canvas.getContext('2d');
         if (ctx) {
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            await page.render({ canvasContext: ctx, viewport }).promise;
+            const task = page.render({ canvasContext: ctx, viewport });
+            this.renderTask = task;
+            try {
+                await task.promise;
+            } catch (err) {
+                if (err?.name === 'RenderingCancelledException') {
+                    return;
+                }
+                throw err;
+            } finally {
+                if (this.renderTask === task) {
+                    this.renderTask = null;
+                }
+            }
         }
 
+        if (seq !== this._renderSeq) return;
+
         const textContent = await page.getTextContent();
+        if (seq !== this._renderSeq) return;
+
         this.currentPageText = (textContent?.items || []).map((i) => i.str || '').join(' ');
 
         if (this.textLayer) {
@@ -109,6 +144,58 @@ export class PDFVisualCopilot {
         if (this.pageIndicator) {
             this.pageIndicator.textContent = `Page ${this.currentPage} / ${this.pdfDoc.numPages}`;
         }
+    }
+
+    async handleResize() {
+        if (!this.pdfDoc || !this.canvas) return false;
+        await this.renderPage(this.currentPage);
+        return true;
+    }
+
+    detachResizeObserver() {
+        if (this._resizeTimer) {
+            clearTimeout(this._resizeTimer);
+            this._resizeTimer = null;
+        }
+        if (this._resizeObserver) {
+            this._resizeObserver.disconnect();
+            this._resizeObserver = null;
+        }
+    }
+
+    attachResizeObserver(viewportEl, debounceMs = 150) {
+        this.detachResizeObserver();
+        if (!viewportEl || typeof ResizeObserver === 'undefined') {
+            return () => {};
+        }
+
+        const observer = new ResizeObserver((entries) => {
+            const entry = entries && entries[0];
+            const rect = entry?.contentRect || viewportEl.getBoundingClientRect?.() || { width: 0 };
+            const width = Math.round(rect.width || 0);
+            if (width <= 0) return;
+
+            const prevWidth = this._lastViewportWidth;
+            if (Math.abs(width - prevWidth) < 2) return;
+            this._lastViewportWidth = width;
+
+            if (!this.pdfDoc) return;
+
+            if (this._resizeTimer) clearTimeout(this._resizeTimer);
+            if (debounceMs <= 0) {
+                this.handleResize();
+            } else {
+                this._resizeTimer = setTimeout(() => {
+                    this._resizeTimer = null;
+                    this.handleResize();
+                }, debounceMs);
+            }
+        });
+
+        observer.observe(viewportEl);
+        this._resizeObserver = observer;
+
+        return () => this.detachResizeObserver();
     }
 
     async nextPage() {

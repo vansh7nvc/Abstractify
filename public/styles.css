@@ -12,6 +12,18 @@
     --border-color: #D1CDC7;
     --accent-color: #002147;
 
+    /* Unified Space-Separated RGB Triplet Tokens for Tailwind CDN (rgb(var(--x) / <alpha-value>)) & CSS */
+    --brand-primary-rgb: 0 33 71;
+    --brand-primary-hover-rgb: 0 21 46;
+    --brand-primary-light-rgb: 238 244 251;
+    --accent-rgb: 0 33 71;
+    --background-rgb: 253 250 246;
+    --surface-rgb: 255 255 255;
+    --surface-muted-rgb: 248 245 239;
+    --on-surface-rgb: 26 26 26;
+    --outline-rgb: 209 205 199;
+    --secondary-rgb: 85 85 85;
+
     /* Brand Colors */
     --primary: var(--accent-color);          /* Oxford Navy */
     --primary-hover: #00152e;
@@ -116,10 +128,31 @@ body {
 
 /* Editorial Rules */
 .editorial-rule {
-    border-color: var(--outline) !important;
+    border-color: var(--outline);
 }
 .vertical-rule {
     border-left: 1px solid var(--outline);
+}
+
+/* Monotonic Heading Scale inside Workspace */
+#workspace-title {
+    font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+    line-height: 1.2;
+}
+
+#app-view h2 {
+    font-size: clamp(1.375rem, 1.8vw, 1.625rem);
+    line-height: 1.25;
+}
+
+#app-view h3 {
+    font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+    line-height: 1.3;
+}
+
+#app-view h4 {
+    font-size: max(0.875rem, 14px);
+    line-height: 1.35;
 }
 
 /* ==========================================================================
@@ -127,6 +160,8 @@ body {
    ========================================================================== */
 
 .workspace-tabs-container {
+    position: relative;
+    overflow: hidden;
     background-color: var(--surface);
     border: 1px solid var(--outline);
     border-radius: 12px;
@@ -135,11 +170,35 @@ body {
     box-shadow: var(--shadow-sm);
 }
 
+.workspace-tabs-container::before,
+.workspace-tabs-container::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.workspace-tabs-container::before {
+    left: 0;
+    background: linear-gradient(to right, var(--surface), transparent);
+}
+
+.workspace-tabs-container::after {
+    right: 0;
+    background: linear-gradient(to left, var(--surface), transparent);
+}
+
 .workspace-tabs-nav {
     display: flex;
     align-items: center;
     gap: 4px;
     overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
 }
 .workspace-tabs-nav::-webkit-scrollbar {
@@ -160,6 +219,8 @@ body {
     border-radius: 8px;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
+    scroll-snap-align: start;
     transition: var(--transition-smooth);
 }
 
@@ -221,7 +282,7 @@ body {
     background-color: var(--primary);
     color: var(--background);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -246,7 +307,7 @@ body {
     background-color: var(--surface);
     color: var(--primary);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -453,7 +514,8 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
 
 .graph-viewport {
     width: 100%;
-    height: 640px;
+    min-height: 400px;
+    height: min(65dvh, 640px);
     background-color: var(--surface);
     background-image: radial-gradient(var(--outline) 1px, transparent 1px);
     background-size: 24px 24px;
@@ -462,6 +524,15 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
     position: relative;
     overflow: hidden;
     box-shadow: var(--shadow-sm);
+}
+
+.research-map-container {
+    width: 100%;
+    min-height: 320px;
+    height: min(45dvh, 420px);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--outline);
 }
 
 .graph-viewport canvas {
@@ -480,6 +551,7 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
 .legend-filter-btn {
     color: var(--secondary);
     border: 1px solid transparent;
+    font-size: 12px;
 }
 
 .legend-filter-btn:hover {
@@ -502,7 +574,7 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
     background-color: var(--surface-muted);
     border-top: 1px solid var(--outline);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--secondary);
 }
 
@@ -657,6 +729,18 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
     --border-color: #334155;
     --accent-color: #38BDF8;
 
+    /* Unified Space-Separated RGB Triplet Tokens (Brand Surface stays Dark-Safe Navy; Accent is Sky Cyan) */
+    --brand-primary-rgb: 15 39 68;
+    --brand-primary-hover-rgb: 26 54 93;
+    --brand-primary-light-rgb: 22 36 59;
+    --accent-rgb: 56 189 248;
+    --background-rgb: 15 23 42;
+    --surface-rgb: 30 41 59;
+    --surface-muted-rgb: 21 34 56;
+    --on-surface-rgb: 248 250 252;
+    --outline-rgb: 51 65 85;
+    --secondary-rgb: 148 163 184;
+
     /* Theme Tokens Mapped to AbstractiFy Design System */
     --primary: var(--accent-color);
     --primary-hover: #7DD3FC;
@@ -701,49 +785,14 @@ input[type="text"]:focus, input[type="password"]:focus, select:focus {
     --shadow-lg: 0 12px 32px -4px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
 }
 
-/* Dark Mode Surface Overrides & Text Contrast */
+/* Dark Mode Surface & Input Contrast (Tailwind utilities now resolve via CSS RGB variables) */
 [data-theme="dark"] body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
 }
 
-[data-theme="dark"] header {
-    background-color: rgba(15, 23, 42, 0.94) !important;
-    border-color: var(--border-color) !important;
-}
-
-[data-theme="dark"] .bg-background,
-[data-theme="dark"] .bg-background\/90 {
-    background-color: var(--bg-primary) !important;
-}
-
-[data-theme="dark"] .bg-surface,
-[data-theme="dark"] .bg-surface\/95,
-[data-theme="dark"] .bg-surface\/90,
-[data-theme="dark"] .bg-surface\/50 {
-    background-color: var(--bg-surface) !important;
-}
-
-[data-theme="dark"] .bg-surface-muted,
-[data-theme="dark"] .hover\:bg-surface-muted:hover {
-    background-color: var(--surface-muted) !important;
-}
-
-[data-theme="dark"] .text-primary {
-    color: var(--accent-color) !important;
-}
-
-[data-theme="dark"] .text-secondary {
-    color: var(--text-secondary) !important;
-}
-
-[data-theme="dark"] .text-on-surface {
-    color: var(--text-primary) !important;
-}
-
-[data-theme="dark"] .border-outline,
-[data-theme="dark"] .editorial-rule {
-    border-color: var(--border-color) !important;
+[data-theme="dark"] .bg-primary {
+    border: 1px solid rgb(var(--accent-rgb) / 0.25);
 }
 
 [data-theme="dark"] input[type="text"],
@@ -1305,6 +1354,65 @@ a:focus-visible,
     color: #fbbf24;
 }
 
+.retraction-slot {
+    min-height: 22px;
+}
+
+.retraction-clean-badge {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #047857;
+}
+
+[data-theme="dark"] .retraction-clean-badge {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #6ee7b7;
+}
+
+.retraction-unchecked-badge {
+    background: var(--surface-muted);
+    border: 1px solid var(--outline);
+    color: var(--secondary);
+}
+
+/* Multi-Agent Trace Strip Pills (Phase 3) */
+.agent-pill[data-status="running"] {
+    background: rgba(2, 132, 199, 0.12);
+    border-color: rgba(2, 132, 199, 0.4);
+    color: #0369a1;
+}
+
+[data-theme="dark"] .agent-pill[data-status="running"] {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+}
+
+.agent-pill[data-status="done"] {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #047857;
+}
+
+[data-theme="dark"] .agent-pill[data-status="done"] {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.4);
+    color: #6ee7b7;
+}
+
+.agent-pill[data-status="error"] {
+    background: rgba(225, 29, 72, 0.12);
+    border-color: rgba(225, 29, 72, 0.35);
+    color: #be123c;
+}
+
+[data-theme="dark"] .agent-pill[data-status="error"] {
+    background: rgba(244, 63, 94, 0.2);
+    border-color: rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+}
+
 /* Issue #01: Open Access Finder Badge */
 .oa-badge {
     display: inline-flex;
@@ -1322,10 +1430,24 @@ a:focus-visible,
     backdrop-filter: blur(6px);
 }
 
+[data-theme="dark"] .oa-badge,
 .dark .oa-badge {
     color: #6ee7b7;
     background: rgba(16, 185, 129, 0.18);
     border-color: rgba(52, 211, 153, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-float-slow,
+    .animate-float-delayed,
+    .shimmer-badge::after,
+    .hero-aurora-glow {
+        animation: none !important;
+    }
+    .workspace-tab-pane.active,
+    .modal-content {
+        animation: none !important;
+    }
 }
 
 /* Issue #39: PDF Visual Copilot Reader */

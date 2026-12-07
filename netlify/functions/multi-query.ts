@@ -11,8 +11,21 @@ import {
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, x-gemini-key',
+    'Access-Control-Allow-Headers':
+        'Content-Type, Authorization, x-gemini-key, x-groq-key, x-app-passcode',
 };
+
+function withCors(res: Response): Response {
+    const headers = new Headers(res.headers);
+    for (const [key, value] of Object.entries(corsHeaders)) {
+        headers.set(key, value);
+    }
+    return new Response(res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers,
+    });
+}
 
 function jsonResponse(body: unknown, status = 200): Response {
     return new Response(JSON.stringify(body), {
@@ -106,7 +119,7 @@ export default async (req: Request, _context: Context) => {
     if (req.method !== 'POST') return jsonResponse({ message: 'Method not allowed.' }, 405);
 
     const unauthorized = checkPasscode(req.headers);
-    if (unauthorized) return unauthorized;
+    if (unauthorized) return withCors(unauthorized);
 
     try {
         let body: Partial<OrchestrationRequest> & { stream?: boolean };

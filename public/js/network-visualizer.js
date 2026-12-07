@@ -304,15 +304,15 @@ export function createCitationVisualizer(container, options = {}) {
 
         controlsOverlay.innerHTML = `
             <div class="flex items-center gap-1.5 bg-surface/90 dark:bg-surface/90 backdrop-blur-md border border-outline rounded-lg p-1 shadow-sm pointer-events-auto">
-                <button type="button" data-layout="organic" class="layout-btn text-[11px] font-mono px-2.5 py-1 rounded transition-colors bg-primary text-white font-semibold flex items-center gap-1" title="Organic Force Layout">
+                <button type="button" data-layout="organic" class="layout-btn text-xs font-mono px-2.5 py-1 rounded transition-colors bg-primary text-white font-semibold flex items-center gap-1" title="Organic Force Layout">
                     <span class="material-symbols-outlined text-[13px]">hub</span>
                     <span>Organic</span>
                 </button>
-                <button type="button" data-layout="timeline" class="layout-btn text-[11px] font-mono px-2.5 py-1 rounded transition-colors text-secondary hover:text-primary hover:bg-surface-muted flex items-center gap-1" title="Chronological Timeline DAG">
+                <button type="button" data-layout="timeline" class="layout-btn text-xs font-mono px-2.5 py-1 rounded transition-colors text-secondary hover:text-accent hover:bg-surface-muted flex items-center gap-1" title="Chronological Timeline DAG">
                     <span class="material-symbols-outlined text-[13px]">timeline</span>
                     <span>Timeline</span>
                 </button>
-                <button type="button" data-layout="radial" class="layout-btn text-[11px] font-mono px-2.5 py-1 rounded transition-colors text-secondary hover:text-primary hover:bg-surface-muted flex items-center gap-1" title="Radial Impact Layout">
+                <button type="button" data-layout="radial" class="layout-btn text-xs font-mono px-2.5 py-1 rounded transition-colors text-secondary hover:text-accent hover:bg-surface-muted flex items-center gap-1" title="Radial Impact Layout">
                     <span class="material-symbols-outlined text-[13px]">radar</span>
                     <span>Radial</span>
                 </button>
@@ -320,23 +320,23 @@ export function createCitationVisualizer(container, options = {}) {
 
             <div class="flex items-center gap-1.5 pointer-events-auto">
                 <div class="relative hidden sm:block">
-                    <input type="text" id="network-search-input" placeholder="Filter papers in graph..." class="text-xs font-mono py-1 px-2.5 pl-7 bg-surface/90 dark:bg-surface/90 backdrop-blur-md border border-outline rounded-lg text-primary placeholder-secondary-muted focus:outline-none focus:ring-1 focus:ring-primary w-44 transition-all" />
+                    <input type="text" id="network-search-input" placeholder="Filter papers in graph..." class="text-xs font-mono py-1 px-2.5 pl-7 bg-surface/90 dark:bg-surface/90 backdrop-blur-md border border-outline rounded-lg text-accent placeholder-secondary-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent w-44 transition-colors" />
                     <span class="material-symbols-outlined absolute left-2 top-1.5 text-xs text-secondary-muted pointer-events-none">search</span>
                 </div>
                 <div class="flex items-center bg-surface/90 dark:bg-surface/90 backdrop-blur-md border border-outline rounded-lg p-1 shadow-sm">
-                    <button type="button" id="net-ctrl-physics" class="p-1 rounded text-secondary hover:text-primary hover:bg-surface-muted" title="Pause / Resume Physics Simulation">
+                    <button type="button" id="net-ctrl-physics" class="text-xs p-1 rounded text-secondary hover:text-accent hover:bg-surface-muted" title="Pause / Resume Physics Simulation">
                         <span class="material-symbols-outlined text-sm">pause</span>
                     </button>
-                    <button type="button" id="net-ctrl-zoom-in" class="p-1 rounded text-secondary hover:text-primary hover:bg-surface-muted" title="Zoom In">
+                    <button type="button" id="net-ctrl-zoom-in" class="text-xs p-1 rounded text-secondary hover:text-accent hover:bg-surface-muted" title="Zoom In">
                         <span class="material-symbols-outlined text-sm">add</span>
                     </button>
-                    <button type="button" id="net-ctrl-zoom-out" class="p-1 rounded text-secondary hover:text-primary hover:bg-surface-muted" title="Zoom Out">
+                    <button type="button" id="net-ctrl-zoom-out" class="text-xs p-1 rounded text-secondary hover:text-accent hover:bg-surface-muted" title="Zoom Out">
                         <span class="material-symbols-outlined text-sm">remove</span>
                     </button>
-                    <button type="button" id="net-ctrl-fit" class="p-1 rounded text-secondary hover:text-primary hover:bg-surface-muted" title="Fit Entire Network to Screen">
+                    <button type="button" id="net-ctrl-fit" class="text-xs p-1 rounded text-secondary hover:text-accent hover:bg-surface-muted" title="Fit Entire Network to Screen">
                         <span class="material-symbols-outlined text-sm">fit_screen</span>
                     </button>
-                    <button type="button" id="net-ctrl-landmark" class="p-1 rounded text-secondary hover:text-primary hover:bg-surface-muted" title="Center on Landmark Paper">
+                    <button type="button" id="net-ctrl-landmark" class="text-xs p-1 rounded text-secondary hover:text-accent hover:bg-surface-muted" title="Center on Landmark Paper">
                         <span class="material-symbols-outlined text-sm text-amber-500">star</span>
                     </button>
                 </div>
@@ -348,7 +348,7 @@ export function createCitationVisualizer(container, options = {}) {
         // Build floating HUD inspector
         inspectorHud = document.createElement('div');
         inspectorHud.className =
-            'network-inspector-hud absolute bottom-3 right-3 max-w-sm w-full bg-surface/95 dark:bg-surface/95 backdrop-blur-lg border border-outline rounded-xl p-4 shadow-xl z-20 pointer-events-auto transition-all duration-300 opacity-0 translate-y-3 pointer-events-none';
+            'network-inspector-hud absolute bottom-3 right-3 max-w-sm w-full bg-surface/95 dark:bg-surface/95 backdrop-blur-lg border border-outline rounded-xl p-4 shadow-xl z-20 pointer-events-auto transition-[opacity,transform] duration-300 opacity-0 translate-y-3 pointer-events-none';
         container.appendChild(inspectorHud);
 
         // Bind overlay controls
@@ -777,7 +777,7 @@ export function createCitationVisualizer(container, options = {}) {
                 : 'Academic Authors';
 
         const doiLink = node.doi
-            ? `<a href="https://doi.org/${encodeURIComponent(node.doi.replace(/^https?:\/\/doi\.org\//i, ''))}" target="_blank" rel="noopener noreferrer" class="text-xs text-primary font-mono hover:underline flex items-center gap-1">
+            ? `<a href="https://doi.org/${encodeURIComponent(node.doi.replace(/^https?:\/\/doi\.org\//i, ''))}" target="_blank" rel="noopener noreferrer" class="text-xs text-accent font-mono hover:underline flex items-center gap-1">
                 <span class="material-symbols-outlined text-xs">open_in_new</span>
                 <span>DOI: ${node.doi}</span>
                </a>`
@@ -786,7 +786,7 @@ export function createCitationVisualizer(container, options = {}) {
         inspectorHud.innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-2">
                 ${roleBadges[node.nodeType] || roleBadges.standard}
-                <button type="button" id="hud-close-btn" class="text-secondary hover:text-primary p-0.5 rounded" title="Close Inspector">
+                <button type="button" id="hud-close-btn" class="text-xs text-secondary hover:text-accent p-1 rounded" title="Close Inspector">
                     <span class="material-symbols-outlined text-sm">close</span>
                 </button>
             </div>
@@ -802,7 +802,7 @@ export function createCitationVisualizer(container, options = {}) {
             ${node.abstract ? `<p class="text-xs text-secondary mt-2 line-clamp-3 leading-relaxed border-t border-outline/50 pt-2">${node.abstract}</p>` : ''}
             <div class="mt-3 pt-2 border-t border-outline/50 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                    <button type="button" id="hud-focus-btn" class="secondary-btn text-[11px] py-1 px-2.5 flex items-center gap-1" title="Center camera on paper">
+                    <button type="button" id="hud-focus-btn" class="secondary-btn text-xs py-1 px-2.5 flex items-center gap-1" title="Center camera on paper">
                         <span class="material-symbols-outlined text-xs">center_focus_strong</span>
                         <span>Focus</span>
                     </button>

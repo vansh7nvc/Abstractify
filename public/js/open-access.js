@@ -112,7 +112,7 @@ export function applyOpenAccessToCard(paper, card, oaData) {
             link.rel = 'noopener noreferrer';
             link.title = tooltip;
             link.className =
-                'oa-pdf-badge px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded text-[11px] flex items-center gap-1 transition-colors';
+                'oa-pdf-badge px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded text-xs flex items-center gap-1 transition-colors';
             link.innerHTML =
                 '<span class="material-symbols-outlined text-xs">picture_as_pdf</span><span>Read Free PDF</span>';
             actionsContainer.insertBefore(link, actionsContainer.firstChild);
