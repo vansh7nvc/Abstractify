@@ -131,6 +131,51 @@ export function buildInstitutionPopupHtml(inst) {
     `;
 }
 
+export function attachMapResizeObserver(containerEl, map, options = {}) {
+    if (!containerEl || !map || typeof ResizeObserver === 'undefined') {
+        return () => {};
+    }
+
+    const debounceMs = Number.isFinite(options.debounceMs) ? options.debounceMs : 80;
+    let timer = null;
+    let lastWidth = 0;
+    let lastHeight = 0;
+
+    const triggerInvalidate = () => {
+        if (typeof map.invalidateSize === 'function') {
+            map.invalidateSize();
+        }
+    };
+
+    const observer = new ResizeObserver((entries) => {
+        const entry = entries && entries[0];
+        const rect = entry?.contentRect || containerEl.getBoundingClientRect?.() || { width: 0, height: 0 };
+        const width = Math.round(rect.width || 0);
+        const height = Math.round(rect.height || 0);
+        if (width <= 0 || height <= 0) return;
+        if (width === lastWidth && height === lastHeight) return;
+        lastWidth = width;
+        lastHeight = height;
+
+        if (debounceMs <= 0) {
+            triggerInvalidate();
+            return;
+        }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(triggerInvalidate, debounceMs);
+    });
+
+    observer.observe(containerEl);
+
+    return () => {
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+        observer.disconnect();
+    };
+}
+
 export function renderResearchMap(containerEl, institutions, existingState = null, leafletLib = null) {
     const L = leafletLib || (typeof window !== 'undefined' ? window.L : null);
     if (!containerEl || !L) return existingState;
@@ -149,10 +194,14 @@ export function renderResearchMap(containerEl, institutions, existingState = nul
             maxZoom: 18,
         }).addTo(map);
         const layerGroup = L.layerGroup().addTo(map);
-        state = { map, layerGroup };
+        const resizeObserverCleanup = attachMapResizeObserver(containerEl, map);
+        state = { map, layerGroup, resizeObserverCleanup };
     } else {
         state.layerGroup.clearLayers();
         state.map.setView([20, 0], 2);
+        if (!state.resizeObserverCleanup) {
+            state.resizeObserverCleanup = attachMapResizeObserver(containerEl, state.map);
+        }
     }
 
     for (const inst of institutions) {

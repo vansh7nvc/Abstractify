@@ -62,12 +62,16 @@ export async function cacheSet<T>(key: string, value: T, ttlSeconds = 86400): Pr
 
 // Research Session Persistence
 export interface ResearchSession {
+    schemaVersion?: number;
     id: string;
+    title?: string;
     query: string;
+    tags?: string[];
     papers: any[];
     consensus?: any;
     matrix?: any[];
     notes?: string;
+    extensions?: Record<string, unknown>;
     createdAt: string;
     updatedAt: string;
 }

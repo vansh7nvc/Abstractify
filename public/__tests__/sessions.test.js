@@ -161,6 +161,34 @@ describe('public/js/sessions.js (Issue #18)', () => {
             expect(res.success).toBe(false);
             expect(res.error).toContain('quota exceeded');
         });
+
+        it('preserves optional cloud and extension fields when provided', () => {
+            const res = saveSession(
+                {
+                    id: 'sess_cloud_meta',
+                    title: 'Cloud Meta Session',
+                    query: 'CRISPR delivery',
+                    schemaVersion: 1,
+                    cloudSynced: true,
+                    notes: 'Methodology notes',
+                    extensions: { canvasRef: 'board-1' },
+                    createdAt: '2026-03-01T10:00:00Z',
+                    updatedAt: '2026-03-02T12:00:00Z',
+                },
+                mockStorage,
+            );
+
+            expect(res.success).toBe(true);
+            expect(res.session).toMatchObject({
+                id: 'sess_cloud_meta',
+                schemaVersion: 1,
+                cloudSynced: true,
+                notes: 'Methodology notes',
+                extensions: { canvasRef: 'board-1' },
+                createdAt: '2026-03-01T10:00:00Z',
+                updatedAt: '2026-03-02T12:00:00Z',
+            });
+        });
     });
 
     describe('deleteSession', () => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
     computePopoverPosition,
     detectCitationsInText,
@@ -76,5 +76,103 @@ describe('In-Document PDF Visual Copilot (Issue #39)', () => {
         expect(copilot.scale).toBe(1.45);
         await copilot.zoomOut();
         expect(copilot.scale).toBe(1.25);
+    });
+
+    const originalResizeObserver = globalThis.ResizeObserver;
+
+    afterEach(() => {
+        globalThis.ResizeObserver = originalResizeObserver;
+        vi.useRealTimers();
+    });
+
+    it('cancels in-flight renderTask and ignores RenderingCancelledException', async () => {
+        document.body.innerHTML = '<canvas id="c"></canvas><div id="tl"></div><span id="pi"></span>';
+        const canvas = document.getElementById('c');
+        canvas.getContext = vi.fn(() => ({ setTransform: vi.fn() }));
+        const copilot = new PDFVisualCopilot({
+            canvas,
+            textLayer: document.getElementById('tl'),
+            pageIndicator: document.getElementById('pi'),
+        });
+
+        let rejectFirst = null;
+        const cancelFirst = vi.fn(() => {
+            const err = new Error('Cancelled');
+            err.name = 'RenderingCancelledException';
+            rejectFirst(err);
+        });
+
+        let renderCall = 0;
+        const pageMock = {
+            getViewport: vi.fn(({ scale }) => ({ width: 300 * scale, height: 500 * scale })),
+            render: vi.fn(() => {
+                renderCall++;
+                if (renderCall === 1) {
+                    return {
+                        cancel: cancelFirst,
+                        promise: new Promise((_, rej) => {
+                            rejectFirst = rej;
+                        }),
+                    };
+                }
+                return { cancel: vi.fn(), promise: Promise.resolve() };
+            }),
+            getTextContent: vi.fn(async () => ({ items: [{ str: 'Page 2', height: 12 }] })),
+        };
+
+        copilot.pdfDoc = { numPages: 3, getPage: vi.fn(async () => pageMock) };
+
+        const firstPromise = copilot.renderPage(1);
+        await Promise.resolve();
+        const secondPromise = copilot.renderPage(2);
+
+        await expect(Promise.all([firstPromise, secondPromise])).resolves.toBeDefined();
+        expect(cancelFirst).toHaveBeenCalledTimes(1);
+        expect(copilot.currentPage).toBe(2);
+    });
+
+    it('attachResizeObserver debounces viewport resizes and detaches cleanly', async () => {
+        vi.useFakeTimers();
+        let observerCallback = null;
+        const observeSpy = vi.fn();
+        const disconnectSpy = vi.fn();
+
+        globalThis.ResizeObserver = class MockResizeObserver {
+            constructor(cb) {
+                observerCallback = cb;
+            }
+            observe = observeSpy;
+            disconnect = disconnectSpy;
+        };
+
+        document.body.innerHTML = '<div id="vp"><canvas id="c"></canvas></div>';
+        const vp = document.getElementById('vp');
+        const canvas = document.getElementById('c');
+        canvas.getContext = vi.fn(() => ({ setTransform: vi.fn() }));
+
+        const copilot = new PDFVisualCopilot({ canvas });
+        copilot.pdfDoc = {
+            numPages: 1,
+            getPage: vi.fn(async () => ({
+                getViewport: vi.fn(() => ({ width: 300, height: 400 })),
+                render: vi.fn(() => ({ promise: Promise.resolve() })),
+                getTextContent: vi.fn(async () => ({ items: [] })),
+            })),
+        };
+
+        const renderSpy = vi.spyOn(copilot, 'handleResize');
+        const cleanup = copilot.attachResizeObserver(vp, 120);
+        expect(observeSpy).toHaveBeenCalledWith(vp);
+
+        // Rapid consecutive resizes debounce to a single render
+        observerCallback([{ contentRect: { width: 400 } }]);
+        observerCallback([{ contentRect: { width: 480 } }]);
+        expect(renderSpy).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(130);
+        expect(renderSpy).toHaveBeenCalledTimes(1);
+
+        cleanup();
+        expect(disconnectSpy).toHaveBeenCalledTimes(1);
     });
 });

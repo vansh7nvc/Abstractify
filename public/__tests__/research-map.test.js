@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
     countryCodeToFlag,
     computeMarkerRadius,
@@ -6,6 +6,7 @@ import {
     fetchOpenAlexInstitutions,
     buildInstitutionPopupHtml,
     renderResearchMap,
+    attachMapResizeObserver,
 } from '../js/research-map.js';
 
 describe('Research Geography Map (Issue #06)', () => {
@@ -165,5 +166,46 @@ describe('Research Geography Map (Issue #06)', () => {
         renderResearchMap(container, [], state1, fakeL);
         expect(layerGroupMock.clearLayers).toHaveBeenCalledTimes(1);
         expect(mapMock.setView).toHaveBeenCalledWith([20, 0], 2);
+    });
+
+    const originalResizeObserver = globalThis.ResizeObserver;
+
+    afterEach(() => {
+        globalThis.ResizeObserver = originalResizeObserver;
+    });
+
+    it('attachMapResizeObserver calls map.invalidateSize on non-zero resize and disconnects cleanly', () => {
+        let observerCallback = null;
+        const observeSpy = vi.fn();
+        const disconnectSpy = vi.fn();
+
+        globalThis.ResizeObserver = class MockResizeObserver {
+            constructor(cb) {
+                observerCallback = cb;
+            }
+            observe = observeSpy;
+            disconnect = disconnectSpy;
+        };
+
+        const container = document.createElement('div');
+        const mapMock = { invalidateSize: vi.fn() };
+        const cleanup = attachMapResizeObserver(container, mapMock, { debounceMs: 0 });
+
+        expect(observeSpy).toHaveBeenCalledWith(container);
+
+        // Zero dimensions should be ignored
+        observerCallback([{ contentRect: { width: 0, height: 0 } }]);
+        expect(mapMock.invalidateSize).not.toHaveBeenCalled();
+
+        // Non-zero dimensions trigger invalidateSize
+        observerCallback([{ contentRect: { width: 640, height: 360 } }]);
+        expect(mapMock.invalidateSize).toHaveBeenCalledTimes(1);
+
+        // Duplicate dimensions do not re-trigger
+        observerCallback([{ contentRect: { width: 640, height: 360 } }]);
+        expect(mapMock.invalidateSize).toHaveBeenCalledTimes(1);
+
+        cleanup();
+        expect(disconnectSpy).toHaveBeenCalledTimes(1);
     });
 });

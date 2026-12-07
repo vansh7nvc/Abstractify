@@ -68,6 +68,7 @@ export function getSavedSessions(storage) {
 /**
  * Saves a new research session into localStorage.
  * Automatically caps total saved sessions at MAX_SESSIONS (10) and handles QuotaExceededError.
+ * Preserves optional cloud/extension metadata fields when provided.
  * @param {Object} sessionData
  * @param {Storage} [storage=window.localStorage]
  * @returns {{ success: boolean, session?: Object, sessions?: Object[], error?: string }}
@@ -106,7 +107,21 @@ export function saveSession(sessionData, storage) {
         consensusScore,
         searchResults,
         consensusData,
-        matrixData
+        matrixData,
+        ...(sessionData.schemaVersion !== undefined ? { schemaVersion: sessionData.schemaVersion } : {}),
+        ...(sessionData.cloudSynced !== undefined ? { cloudSynced: Boolean(sessionData.cloudSynced) } : {}),
+        ...(typeof sessionData.notes === 'string' ? { notes: sessionData.notes } : {}),
+        ...(sessionData.extensions &&
+        typeof sessionData.extensions === 'object' &&
+        !Array.isArray(sessionData.extensions)
+            ? { extensions: sessionData.extensions }
+            : {}),
+        ...(typeof sessionData.createdAt === 'string' && sessionData.createdAt
+            ? { createdAt: sessionData.createdAt }
+            : {}),
+        ...(typeof sessionData.updatedAt === 'string' && sessionData.updatedAt
+            ? { updatedAt: sessionData.updatedAt }
+            : {}),
     };
 
     let existingSessions = getSavedSessions(s);
