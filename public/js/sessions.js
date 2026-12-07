@@ -45,6 +45,24 @@ export function formatSessionDate(dateVal) {
 }
 
 /**
+ * Generates a cryptographically secure session identifier.
+ * @returns {string}
+ */
+export function generateSessionId() {
+    const cryptoObj = globalThis.crypto;
+    if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
+        return `session_${cryptoObj.randomUUID()}`;
+    }
+    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+        const bytes = new Uint8Array(8);
+        cryptoObj.getRandomValues(bytes);
+        const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+        return `session_${Date.now()}_${hex}`;
+    }
+    return `session_${Date.now()}`;
+}
+
+/**
  * Retrieves all saved research sessions from localStorage.
  * @param {Storage} [storage=window.localStorage]
  * @returns {Array<Object>}
@@ -98,7 +116,7 @@ export function saveSession(sessionData, storage) {
         : (consensusData && typeof consensusData.consensusScore === 'number' ? consensusData.consensusScore : null);
 
     const newSession = {
-        id: sessionData.id || `session_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        id: sessionData.id || generateSessionId(),
         title: title || 'Untitled Research Session',
         query,
         date: sessionData.date || new Date().toISOString(),
