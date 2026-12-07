@@ -152,6 +152,32 @@ describe('netlify/functions/_utils.ts', () => {
                 'Malformed Gemini response',
             );
         });
+
+        it('falls back to secondary Gemini model when primary returns HTTP 503', async () => {
+            const fetchMock = vi
+                .fn()
+                .mockResolvedValueOnce({
+                    ok: false,
+                    status: 503,
+                    text: async () =>
+                        JSON.stringify({
+                            error: { message: 'This model is currently experiencing high demand.' },
+                        }),
+                })
+                .mockResolvedValueOnce({
+                    ok: true,
+                    json: async () => ({
+                        candidates: [{ content: { parts: [{ text: 'Fallback model response' }] } }],
+                    }),
+                });
+            vi.stubGlobal('fetch', fetchMock);
+
+            const result = await callGemini('prompt', 'text/plain', 'key');
+            expect(result).toBe('Fallback model response');
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+            expect(fetchMock.mock.calls[0][0]).toContain('gemini-3.1-flash-lite');
+            expect(fetchMock.mock.calls[1][0]).toContain('gemini-3.8-flash');
+        });
     });
 
     describe('callGeminiEmbedding', () => {
