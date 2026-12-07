@@ -4,7 +4,7 @@
  * Never performs silent background sync; only reports `synced: true` when HTTP 201 + `{ success: true }`.
  */
 
-import { getSavedSessions, parseTags, saveSession } from './sessions.js';
+import { generateSessionId, getSavedSessions, parseTags, saveSession } from './sessions.js';
 
 /**
  * Converts a local session object into the `/api/sessions` POST payload (`schemaVersion: 1`).
@@ -18,7 +18,7 @@ export function toCloudSessionPayload(localSession) {
     const id =
         typeof src.id === 'string' && src.id.trim().length > 0
             ? src.id.trim()
-            : `session_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+            : generateSessionId();
 
     const title =
         typeof src.title === 'string' && src.title.trim().length > 0
