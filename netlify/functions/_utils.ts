@@ -144,7 +144,9 @@ export async function callGemini(
             const errorText = await response.text();
             lastError = handleGoogleApiError(response.status, errorText);
             if (RETRIABLE_STATUSES.has(response.status)) {
-                console.warn(`[Backend] ${model} failed with HTTP ${response.status}; trying fallback model...`);
+                console.warn(
+                    `[Backend] ${model} failed with HTTP ${response.status}; trying fallback model...`,
+                );
                 continue;
             }
             throw lastError;
