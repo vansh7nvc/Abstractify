@@ -101,7 +101,10 @@ function handleGoogleApiError(status: number, errorText: string): Error {
     }
 }
 
-// Raw HTTP client for Gemini Generation API
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'] as const;
+const RETRIABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+// Raw HTTP client for Gemini Generation API with automatic model fallback on transient/demand errors
 export async function callGemini(
     prompt: string,
     responseMimeType: 'text/plain' | 'application/json' = 'text/plain',
@@ -110,8 +113,6 @@ export async function callGemini(
     if (!apiKey) {
         throw new Error('Gemini API key is required. Please configure it in Settings.');
     }
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent`;
 
     const body = {
         contents: [
@@ -124,27 +125,42 @@ export async function callGemini(
         },
     };
 
-    console.log(`[Backend] Executing Gemini API generation request...`);
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify(body),
-    });
+    let lastError: Error | null = null;
 
-    if (!response.ok) {
-        const errorText = await response.text();
-        throw handleGoogleApiError(response.status, errorText);
+    for (const model of GEMINI_MODELS) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        console.log(`[Backend] Executing Gemini API generation request (${model})...`);
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+            },
+            body: JSON.stringify(body),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            lastError = handleGoogleApiError(response.status, errorText);
+            if (RETRIABLE_STATUSES.has(response.status)) {
+                console.warn(
+                    `[Backend] ${model} failed with HTTP ${response.status}; trying fallback model...`,
+                );
+                continue;
+            }
+            throw lastError;
+        }
+
+        const data = (await response.json()) as any;
+        if (!data.candidates || data.candidates.length === 0 || !data.candidates[0].content) {
+            throw new Error('Malformed Gemini response: ' + JSON.stringify(data));
+        }
+
+        return data.candidates[0].content.parts[0].text;
     }
 
-    const data = (await response.json()) as any;
-    if (!data.candidates || data.candidates.length === 0 || !data.candidates[0].content) {
-        throw new Error('Malformed Gemini response: ' + JSON.stringify(data));
-    }
-
-    return data.candidates[0].content.parts[0].text;
+    throw lastError ?? new Error('Gemini API Error: All fallback models failed.');
 }
 
 // Raw HTTP client for Gemini Embeddings API
