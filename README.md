@@ -3,21 +3,20 @@
 > **De-jargonize research. Find consensus. Map the science.**
 
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen?style=flat-square&logo=netlify)](https://abstractify1.netlify.app)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/vansh7nvc/Abstractify)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.4-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Netlify Functions](https://img.shields.io/badge/Netlify-Serverless-00C7B7?style=flat-square&logo=netlify&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google%20Gemini-AI-4285F4?style=flat-square&logo=google&logoColor=white)
 [![CodeQL Scan](https://img.shields.io/badge/CodeQL-Security%20Scan-brightgreen?style=flat-square&logo=github)](.github/workflows/codeql.yml)
-[![Gitleaks Scan](https://img.shields.io/badge/Gitleaks-Secret%20Scan-blueviolet?style=flat-square&logo=github)](.github/workflows/gitleaks.yml)
-[![Contributing](https://img.shields.io/badge/contributions-welcome-orange?style=flat-square)](CONTRIBUTING.md)
-[![GSSoC 2026](https://img.shields.io/badge/GSSoC-2026%20Ready-ff69b4?style=flat-square)](issues/)
-[![Hacktoberfest](https://img.shields.io/badge/Hacktoberfest-2026-9B51E0?style=flat-square)](issues/)
-[![Security Policy](https://img.shields.io/badge/security-policy-critical?style=flat-square)](SECURITY.md)
-[![Roadmap](https://img.shields.io/badge/roadmap-public-informational?style=flat-square)](ROADMAP.md)
-[![Wiki](https://img.shields.io/badge/wiki-documentation-blueviolet?style=flat-square&logo=wikipedia)](wiki/Home.md)
 
 ![AbstractiFy Feature Suite](public/screenshots/abstractify_hero.svg)
+
+## 🎬 Product Launch Video & Interactive Demo
+
+- **1080p Launch Video**: [`abstractify-launch-1080p.mp4`](abstractify-launch-1080p.mp4) — 35-second, 16:9 (1920×1080) motion-graphics product reel with synchronized audio covering 12-source search, Cortex dialectical synthesis, the research cockpit, and 1-click exports.
+- **Interactive Ad-Style Web Demo**: [`public/demo.html`](public/demo.html) — self-contained, scrubbable 5-scene browser showcase with Web Audio chimes.
+
+<video src="abstractify-launch-1080p.mp4" controls width="100%" poster="public/screenshots/landing_page.jpg"></video>
 
 ## ℹ️ About
 
@@ -49,13 +48,19 @@ Key points:
 
 ---
 
-## 📸 Screenshots
+## 📸 Latest Application Screenshots
 
-### 🏛️ Landing Page
-![AbstractiFy Landing Page](public/screenshots/landing_page.png)
+| Landing Page | Consensus & Scientific Synthesis |
+|---|---|
+| ![AbstractiFy Landing Page](public/screenshots/landing_page.jpg) | ![Consensus & Scientific Synthesis](public/screenshots/consensus_synthesis.jpg) |
 
-### ⚙️ Credentials Settings — BYOK Mode
-![BYOK Settings](public/screenshots/settings_byok.png)
+| Study Comparison Matrix | Interactive Citation Lineage |
+|---|---|
+| ![Study Comparison Matrix](public/screenshots/study_matrix.jpg) | ![Interactive Citation Lineage](public/screenshots/citation_lineage.jpg) |
+
+| Literature Explorer (12 Sources) | Assistant & PDF Visual Copilot |
+|---|---|
+| ![Literature Explorer](public/screenshots/literature_explorer.jpg) | ![Assistant & PDF Visual Copilot](public/screenshots/pdf_copilot.jpg) |
 
 ---
 
@@ -84,6 +89,14 @@ Analyses how a paper is cited by others — classifying citation intent (support
 
 ### 🤖 Multi-Agent Research Orchestration
 Coordinates dedicated search, evidence analysis, methodology review, memory, and academic writing agents behind `POST /api/agent/multi-query`. Independent specialists can run in staged parallel phases, while sequential mode is available for deterministic workflows. Clients can request JSON results or `text/event-stream` lifecycle events for live agent visualizers.
+
+### 🧠 Cortex Epistemic Reasoning Harness (`@abstractify/cortex`)
+AbstractiFy now includes **Cortex** (`cortex/`), an open-source epistemic reasoning harness designed to wrap frontier LLMs in a structured evidence layer rather than flattening conflicting studies into generic summaries:
+- **Grounded Perception (`perception.ts`)**: Extracts atomic claims with verbatim source spans, GRADE methodology tiers, and quantitative metrics ($n$, $\delta$, CI, $p$-value).
+- **Meta-Analytic Confidence Calculus (`confidence-calculus.ts`)**: Combines continuous GRADE weighting, sample-size scaling, $n_{\text{eff}}$ cluster-dependence discounting, DerSimonian–Laird random-effects pooling, and non-linear replication discounting.
+- **DF-QuAD Epistemic Graph & Dialectical Reasoner (`epistemic-graph.ts`, `dialectical-reasoner.ts`)**: Evaluates bipolar argumentation graphs under Rago et al. (2016) DF-QuAD semantics (DAG topological pass + damped Jacobi cyclic relaxation) and isolates boundary divergences ($\Delta\kappa$) under a configurable context budget $K$ (`working-memory.ts`).
+- **Metacognition & Benchmarks (`metacognition.ts`, `benchmarks/`)**: Evaluates 50 contested scientific scenarios (`ECE = 0.120`, `Brier = 0.027`, `94.0%` boundary resolution, `4.0%` consensus flattening in `npx vitest run cortex`).
+- **Academic Manuscript & Specs**: Tracked in [`paper/cortex_paper.tex`](paper/cortex_paper.tex), [`paper/CORTEX_RESEARCH_PAPER.md`](paper/CORTEX_RESEARCH_PAPER.md), and [`research/`](research/README.md).
 
 ### 🔒 Flexible Credentials Management
 - **Secure Background Mode**: Runs with pre-configured server-side keys without exposing secrets to the client.
@@ -123,8 +136,24 @@ graph TD
 
 ```
 Abstractify/
+├── abstractify-launch-1080p.mp4        # 16:9 1080p product launch video
+├── cortex/                             # Cortex Epistemic Reasoning Harness (@abstractify/cortex)
+│   ├── __tests__/                      # 6 test suites (63 tests: calculus, DF-QuAD, perception, benchmarks)
+│   ├── benchmarks/                     # 50 contested scientific scenarios & evaluator
+│   ├── calculus/                       # GRADE, n_eff dependence, DerSimonian-Laird & replication calculus
+│   ├── modules/                        # perception, working-memory, epistemic-graph, dialectical-reasoner, metacognition
+│   ├── index.ts                        # Unified library facade
+│   └── types.ts                        # Core epistemic TypeScript interfaces
+│
+├── paper/                              # Academic manuscript & references
+│   ├── cortex_paper.tex                # LaTeX manuscript
+│   ├── references.bib                  # BibTeX bibliography
+│   ├── CORTEX_RESEARCH_PAPER.md        # Markdown paper draft
+│   └── CORTEX_MASTER_PAPER_MAP.md      # Unified paper & implementation map
+│
 ├── public/                             # Frontend (served as static files)
 │   ├── index.html                      # Landing page + workspace UI
+│   ├── demo.html                       # Interactive 35s ad-style product demo
 │   ├── app.js                          # Client-side controller
 │   ├── styles.css                      # Custom styling
 │   ├── js/                             # Modular frontend features
@@ -160,7 +189,13 @@ Abstractify/
 │   ├── pdf-chat.ts                     # In-document vector chat (RAG)
 │   └── pdf-explain-math.ts             # LaTeX equation explainer
 │
-├── research/                           # AbstractiFy Research Intelligence Notebook
+├── research/                           # Cortex research specifications & notebook
+│   ├── part1_foundations/              # Claim ontology, DF-QuAD semantics & formal theorems
+│   ├── part2_pipeline/                 # 4-module cognitive harness specification
+│   ├── part3_benchmarks/               # Cochrane, SCORE & frozen evaluation protocol
+│   ├── part4_kernel/                   # TypeScript kernel alignment map
+│   ├── part5_manuscript/               # Publication & submission plan
+│   ├── part6_live_demo/                # Live demo & caching specification
 │   └── AbstractiFy_Research_Intelligence_System.ipynb
 │
 ├── .github/                            # GitHub automation & community health
