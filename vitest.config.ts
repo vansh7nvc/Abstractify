@@ -10,8 +10,14 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
       reportsDirectory: './coverage',
-      include: ['netlify/functions/**/*.ts', 'public/js/**/*.js'],
-      exclude: ['**/*.test.ts', '**/*.test.js', 'netlify/functions/shared/types.d.ts'],
+      include: ['netlify/functions/**/*.ts', 'public/js/**/*.js', 'cortex/**/*.ts'],
+      exclude: [
+        '**/*.test.ts',
+        '**/*.test.js',
+        'netlify/functions/shared/types.d.ts',
+        'cortex/__tests__/**',
+        'cortex/types.ts',
+      ],
       thresholds: {
         lines: 85,
         functions: 85,
